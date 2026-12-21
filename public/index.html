@@ -32,6 +32,13 @@ async function api12(action,fields={},signal){
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
+const loginReturn12=(()=>{
+ const query=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.slice(1))
+ const code=query.get('code')
+ if(!code&&!query.has('error')&&!hash.has('error')&&!hash.has('access_token'))return null
+ history.replaceState(null,'',location.pathname)
+ return {code}
+})()
 let localProfile=''
 try{localProfile=sessionStorage.getItem('caipir-profile')||''}catch{}
 const storage12=localProfile?'caipiria1:'+localProfile:'caipiria1'
@@ -92,20 +99,29 @@ addEventListener('DOMContentLoaded',async()=>{
  })
  action('Sair',async()=>{await api12('logout');changeProfile('')})
  }else{
- node('p','Use seu e-mail para receber um código. No primeiro acesso, sua conta será criada.')
+ node('p','Use seu e-mail para receber um link de acesso. No primeiro acesso, sua conta será criada.')
  const input=node('input','');input.type='email';input.placeholder='Seu e-mail';input.autocomplete='email';input.required=true
- action('Enviar código',async()=>{
+ action('Enviar link',async()=>{
  if(!input.reportValidity())return
  const email=input.value.trim()
  await api12('send',{email})
  start('Confira seu e-mail')
- node('p','Digite o código enviado para '+email)
+ node('p','Abra o link mais recente enviado para '+email+' neste mesmo navegador e perfil. Confira também o spam.')
+ action('Já abri o link',async()=>{
+ try{const u=await api12('me');changeProfile(u.id)}
+ catch{box.querySelector('.notice').textContent='Acesso ainda não confirmado. Abra o link neste navegador.'}
+ })
+ action('Voltar',show)
+ action('Recebi um código numérico',()=>{
+ start('Digite o código')
+ node('p',email)
  const otp=node('input','');otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.placeholder='Código de acesso';otp.maxLength=10
  action('Confirmar e entrar',async()=>{
  await api12('verify',{email,code:otp.value.trim()})
  const user=await api12('me');changeProfile(user.id)
  })
  action('Voltar',show);otp.focus()
+ })
  })
  }
  node('p','As conversas ficam neste navegador, separadas por perfil. O administrador vê o e-mail, o último acesso e o selo. Este login é separado do Puter.')
@@ -118,6 +134,20 @@ addEventListener('DOMContentLoaded',async()=>{
  box.showModal()
  }
  if(location.protocol==='file:')return
+ if(loginReturn12){
+ start('Confirmando acesso…')
+ if(!box.open)box.showModal()
+ try{
+ if(!loginReturn12.code)throw Error()
+ const u=await api12('exchange',{code:loginReturn12.code})
+ if(!u.id)throw Error()
+ return changeProfile(u.id)
+ }catch{
+ start('Não foi possível confirmar o acesso')
+ node('p','Peça um novo link e abra o e-mail mais recente no mesmo navegador e perfil em que fez o pedido.')
+ action('Tentar novamente',show)
+ }
+ }
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
  const sync=async()=>{
  if(!me)return
