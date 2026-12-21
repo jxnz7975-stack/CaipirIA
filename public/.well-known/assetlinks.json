@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.caipiria.twa",
+      "sha256_cert_fingerprints": [
+        "E9:21:82:A7:C8:A9:5B:66:60:29:8A:DA:01:BD:AE:0E:EC:27:5E:D4:8A:CB:8F:B5:C6:50:A9:2D:70:06:00:7C"
+      ]
+    }
+  }
+]
