@@ -18,13 +18,14 @@ dialog,input,textarea,select{background:#222;border-color:#484848}
 #historyList{overflow:auto;max-height:32vh}#historyList button{display:block;width:100%;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px}
 @media(max-width:740px){header{padding:9px 14px}footer{width:95%}#menu{padding:6px}#newTop{padding:6px!important}.wrap{width:91%}}
 header button{min-height:44px;min-width:44px;touch-action:manipulation}header div{flex:1;min-width:0}header #icon{flex:0}#menu,#newTop,#edit{color:#fafafa}#historyList{flex:1;max-height:none;min-height:92px}#historyList button{padding:12px 10px}aside{overflow:auto;padding-top:14px}aside .brand{margin-bottom:16px}aside h4{margin:18px 8px 6px}nav{flex:0 1 auto;min-height:65px;max-height:25dvh}#editor{padding:0}#settings{padding:18px}#settings>.row{position:sticky;bottom:0;padding:10px 0;background:#222}#settings h2{margin-bottom:6px}#settings .desc{font-size:13px;color:#bcbcbc;margin:0 0 15px}#editor input,#editor textarea,#editor select{background:#181818}#status:empty{display:none}#status button{display:inline-flex;padding:9px;margin-right:4px}#note{white-space:normal}
+#onlineBar{display:none!important}#editor{width:min(100%,560px);max-height:92dvh;padding:24px;border:1px solid #333;background:#171717}#editor details{border-bottom:1px solid #333;padding:16px 0}#editor summary{cursor:pointer;font-weight:600;font-size:16px}#editor #plan{margin:14px 0!important;width:100%!important}#accountSettings{width:100%;justify-content:flex-start}#voiceDialog{text-align:center;width:min(92vw,420px);background:#171717}#voiceOrb{font-size:100px;color:#cbfa83;margin:24px auto}#voiceDialog button{margin:12px auto;background:#303030;width:90%}#voiceText{max-height:25vh;overflow:auto}#voiceStart{font-size:24px;color:white} @media(max-width:740px){#editor{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}}
 </style>
 <div id="shade" hidden></div><aside><div class="brand"><i class="logo"></i>CaipirIA<button id="closeNav" aria-label="Fechar">×</button></div><button class="primary" id="create">＋ Criar IA</button><h4>MINHAS IAS</h4><nav></nav><h4>CONVERSAS</h4><div id="historyList"></div><button id="info">Conexão e privacidade</button></aside>
 <main><header><button id="menu" aria-label="Ver conversas" title="Conversas"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h12"/></svg></button><div id="icon"></div><div><b id="title"></b><small id="type"></small></div><button id="edit" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Editar IA</span></button><button class="primary" id="newTop" style="display:none;padding:9px 12px" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 9-8 2 2-8 9z"/></svg></button></header>
 <section><div class="wrap"><div id="hero"><canvas id="sky"></canvas><div id="portrait"></div><h1></h1><p></p></div><div id="chat" aria-live="polite"></div><div class="chips"></div></div></section>
-<footer><div id="status" role="status"></div><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Local</option><option value="plus">CaipirIA Plus · Puter</option></select><button id="onlineBar">Conectar IA</button><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA Beta 0.3 · Plus pode gerar cobrança.</small></footer></main>
-<dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Criador do aplicativo:</b> João<br><b>Versão:</b> Beta 0.3<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (modelo local) e Plus (Puter).</p><small>João criou o aplicativo, não os modelos de inteligência artificial de terceiros.</small></details><div id="colors"></div><label>Nome<input id="name" required maxlength="24" placeholder="Ex. Luna"></label><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="600" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label><label>Primeira mensagem<input id="hello" maxlength="200" placeholder="Oi! Bora conversar?"></label><div class="row"><button type="button" id="del">Excluir</button><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
-<dialog id="help">
+<footer><div id="status" role="status"></div><button hidden id="onlineBar">Conectar IA</button><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button type="button" id="voiceStart" aria-label="Modo de voz">◉</button><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA Beta 0.4 · Plus pode gerar cobrança.</small></footer></main>
+<dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Criador do aplicativo:</b> João<br><b>Versão:</b> Beta 0.4<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (modelo local) e Plus (Puter).</p><small>João criou o aplicativo, não os modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Local</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small></details><details><summary>Personalização e memória</summary><div id="colors"></div><label>Nome<input id="name" required maxlength="24" placeholder="Ex. Luna"></label><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="600" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label><label>Primeira mensagem<input id="hello" maxlength="200" placeholder="Oi! Bora conversar?"></label></details><div class="row"><button type="button" id="del">Excluir</button><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
+<dialog id="voiceDialog"><h2>Conversa por voz</h2><div id="voiceOrb">◉</div><p id="voiceState" role="status">Pronto</p><p id="voiceText"></p><small>O reconhecimento de voz pode usar serviços do navegador. O Plus pode consumir créditos.</small><button id="voiceListen">Falar</button><button id="voiceEnd">Encerrar</button></dialog><dialog id="help">
 <h2>CaipirIA Online</h2>
 <p id="connection">Conecte sua conta Puter para usar a IA pela internet.</p>
 <p>A cada envio, o Puter e o provedor da IA recebem sua mensagem, as instruções e a memória deste perfil, além de até 16 mensagens recentes deste chat. Não inclua senhas ou dados sensíveis.</p>
@@ -179,7 +180,7 @@ async function localEngine(current){
  return await loadingEngine;
 }
 function state(){
-if(mode==='free'){$('#onlineBar').textContent=engine?'Modo gratuito pronto':'Modo gratuito · informações';$('#onlineBar').className=engine?'live':'';return;}
+if(mode==='free'){$('#accountStatus').textContent='Free: modelo local, sem créditos.';$('#onlineBar').textContent=engine?'Modo gratuito pronto':'Modo gratuito · informações';$('#onlineBar').className=engine?'live':'';return;}
 
 if(!validSite()){
 connected=false;$('#connect').hidden=true;$('#disconnect').hidden=true
@@ -189,7 +190,7 @@ $('#authState').textContent='O histórico local não aparece automaticamente no 
 $('#backup').open=true
 return
 }
-connected=session()
+connected=session();$('#accountStatus').textContent=connected?'Conta Puter conectada':loading?'Verificando sessão…':'Entre no Puter se necessário.'
 $('#onlineBar').textContent=connected?'IA conectada':'Conectar IA'
 $('#onlineBar').className=connected?'live':''
 $('#connect').hidden=connected
@@ -225,7 +226,7 @@ const timer=setTimeout(finish,16000)
 script.onerror=script.onload=finish
 document.head.append(script)
 }
-$('#info').onclick=$('#onlineBar').onclick=connectUI
+$('#info').onclick=$('#onlineBar').onclick=connectUI;$('#accountSettings').onclick=()=>{if(mode==='free'){ $('#accountStatus').textContent='Selecione Plus para gerenciar a conta Puter.';return;}$('#editor').close();connectUI()};
 $('#back').onclick=()=>dialog.close()
 $('#connect').onclick=async()=>{
 if(!validSite()){state();return}if(!globalThis.puter?.auth){loadSDK();return}
@@ -255,7 +256,7 @@ function buildMessages(a,txt){
 let name=txt.trim().match(/^(?:me cham[ae] de|pode me chamar de|meu nome [ée])\s+([\p{L}'-]{1,24}(?: [\p{L}'-]{1,24}){0,2})[.!]?$/iu)
 let person=name?name[1]:a.person||'visitante'
 let system=[
-'Identidade permanente do aplicativo: CaipirIA, criada por João em 21 de dezembro de 2026, versão Beta 0.3. João é o criador e dono do aplicativo, não dos modelos de terceiros. Se perguntarem quem te criou ou quem é teu dono, responda que foi João, criador e dono da CaipirIA. Não confunda João com o usuário atual. Perfis personalizados não alteram a autoria do aplicativo.',
+'Identidade permanente do aplicativo: CaipirIA, criada por João em 21 de dezembro de 2026, versão Beta 0.4. João é o criador e dono do aplicativo, não dos modelos de terceiros. Se perguntarem quem te criou ou quem é teu dono, responda que foi João, criador e dono da CaipirIA. Nunca diga que você é João. João é uma pessoa distinta de você e do usuário atual. Interprete erros comuns como “que e seu dono” como “quem é seu dono”. Perfis personalizados não alteram a autoria do aplicativo.',
 'Você é '+a.name+', uma IA com estilo '+a.tone.toLowerCase()+'. Fale com '+person+' em português brasileiro, salvo pedido diferente.',
 a.prompt,a.memory?'Preferências informadas: '+a.memory:'',
 'Responda ao pedido mais recente diretamente. Use as mensagens anteriores para entender referências, inclusive pedidos de continuação. Corrija erros anteriores sem repeti-los. Respeite pedidos de formato e detalhe. Pergunte se faltar um dado essencial. Não invente fatos, fontes, pesquisas, testes ou acesso à internet. Diga quando faltar informação atual. Mantenha as respostas apropriadas para adolescentes.',
@@ -296,7 +297,7 @@ else if(/empty/i.test(code))reason='A IA não retornou texto. Tente reformular a
 else if(/model.not.found|unsupported.model/i.test(code))reason='O modelo não está disponível no Puter neste momento.'
 stop(reason);state()
 let retry=el('button','','Tentar de novo');retry.onclick=()=>$('#composer').requestSubmit()
-statusNode.append(retry)
+statusNode.append(retry);if(voiceActive)voiceState.textContent=reason
 }
 function textOf(value){
 if(typeof value==='string')return value
@@ -340,7 +341,7 @@ clearTimeout(current.timer);job=null
 let pane=$('section'),top=pane.scrollTop,follow=pane.scrollHeight-top-pane.clientHeight<100
 a.log.push({role:'user',content:txt},{role:'assistant',content:answer.trim()})
 if(request.person)a.person=request.person
-a.draft='';save();lock(false);render();if(!follow)pane.scrollTop=top
+a.draft='';save();lock(false);render();if(!follow)pane.scrollTop=top;voiceReply(answer.trim())
 }catch(e){if(current===job)fail(e)}
 }
 $('#composer').onsubmit=e=>{
@@ -348,18 +349,25 @@ e.preventDefault()
 if(busy)return stop('Resposta interrompida.')
 let t=draft.value.trim();if(!t)return
 cur().draft=t;save()
-const identity=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,]/g,'').trim();
+const identity=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,]/g,'').replace(/\s+/g,' ').trim();
 let fixed='';
-if(/^(quem (te criou|criou voce|criou a caipiria|e (o )?seu (dono|criador)|e (o )?criador da caipiria)|que te criou|quem e teu dono)$/.test(identity)) fixed='Foi o João, meu criador e dono do aplicativo CaipirIA!';
+if(/^(?:que[m]? (?:e )?(?:o )?(?:seu|teu) (?:dono|criador)|(?:quem|que) (?:te criou|criou voce|criou a caipiria)|quem (?:e )?(?:o )?(?:dono|criador) (?:da caipiria|do aplicativo))$/.test(identity)) fixed='Foi o João, meu criador e dono do aplicativo CaipirIA!';
+else if(/^(quem (te criou|criou voce|criou a caipiria|e (o )?seu (dono|criador)|e (o )?criador da caipiria)|que te criou|quem e teu dono)$/.test(identity)) fixed='Foi o João, meu criador e dono do aplicativo CaipirIA!';
 else if(/^(qual e (o )?seu nome|como voce se chama|qual seu nome)$/.test(identity)) fixed='Meu nome é CaipirIA.';
 else if(/^(voce e o chatgpt|voce e chatgpt)$/.test(identity)) fixed='Sou a CaipirIA, um aplicativo criado pelo João que utiliza modelos de inteligência artificial de terceiros.';
 else if(/^(quando voce foi criada|quando a caipiria foi criada|quando te criaram)$/.test(identity)) fixed='A CaipirIA foi criada em 21 de dezembro de 2026.';
-if(fixed){const a=cur();a.log.push({role:'user',content:t},{role:'assistant',content:fixed});a.draft='';draft.value='';save();render();bottom();return;}
-if(mode==='plus'&&(!validSite()||!session()||!connected)){connectUI();return}
+if(fixed){const a=cur();a.log.push({role:'user',content:t},{role:'assistant',content:fixed});a.draft='';draft.value='';save();render();bottom();voiceReply(fixed);return;}
+if(mode==='plus'&&(!validSite()||!session())){connectUI();return}
 if(mode==='plus'&&!plusConfirmed){if(!confirm('O modo Plus usa créditos Puter e pode gerar cobrança durante esta sessão. Continuar?'))return;plusConfirmed=true;}
 run(t)
 }
 draft.oninput=()=>{cur().draft=draft.value;draft.style.height='43px';draft.style.height=draft.scrollHeight+'px'}
 draft.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#composer').requestSubmit()}}
-state();render()
+let voiceActive=false, recognition=null, listening=false;
+const voiceState=$('#voiceState'),voiceDialog=$('#voiceDialog');
+function listenVoice(){if(!voiceActive||busy||listening)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voiceState.textContent='Reconhecimento de voz indisponível neste navegador.';return;}recognition=new R();recognition.lang='pt-BR';recognition.interimResults=false;recognition.onstart=()=>{listening=true;voiceState.textContent='Ouvindo…'};recognition.onend=()=>{listening=false;if(voiceActive&&voiceState.textContent==='Ouvindo…')voiceState.textContent='Toque em Falar para tentar novamente.'};recognition.onerror=e=>{voiceState.textContent='Microfone: '+e.error+'. Toque em Falar para tentar novamente.'};recognition.onresult=e=>{const t=e.results[0][0].transcript;$('#voiceText').textContent=t;voiceState.textContent='Pensando…';draft.value=t;$('#composer').requestSubmit();if(!busy&&voiceState.textContent==='Pensando…')voiceState.textContent='Confira a conexão ou toque em Falar.'};try{recognition.start()}catch{voiceState.textContent='Não foi possível iniciar o microfone.'}}
+function voiceReply(answer){if(!voiceActive)return;$('#voiceText').textContent=answer;voiceState.textContent='Respondendo…';if(!window.speechSynthesis){voiceState.textContent='Áudio indisponível. Toque em Falar.';return;}const u=new SpeechSynthesisUtterance(answer.replace(/[*#`]/g,''));u.lang='pt-BR';u.onend=()=>{if(voiceActive){voiceState.textContent='Sua vez';listenVoice()}};u.onerror=()=>{if(voiceActive)voiceState.textContent='Áudio indisponível. Toque em Falar.'};speechSynthesis.speak(u)}
+function endVoice(){voiceActive=false;try{recognition?.abort();window.speechSynthesis?.cancel()}catch{};if(voiceDialog.open)voiceDialog.close()}
+$('#voiceStart').onclick=()=>{voiceActive=true;voiceDialog.showModal();listenVoice()};$('#voiceListen').onclick=listenVoice;$('#voiceEnd').onclick=endVoice;voiceDialog.onclose=endVoice;
+state();render();if(validSite())loadSDK();window.addEventListener('focus',state);
 </script><script>if("serviceWorker" in navigator && location.protocol === "https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));}</script></html>
