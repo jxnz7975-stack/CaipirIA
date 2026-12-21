@@ -28,7 +28,7 @@ if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:functio
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...items){this.textContent="";this.append(...items)}
 async function api12(action,fields={},signal){
  if(location.protocol==='file:')throw Error('local')
- const r=await fetch('/.netlify/functions/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,action}),signal,cache:'no-store'})
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,action}),signal,cache:'no-store'})
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
