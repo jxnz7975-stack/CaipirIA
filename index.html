@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>CaipirIA Online • Minhas IAs</title>
-<style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#171717"><link rel="apple-touch-icon" href="./icon-192.png"><style>
 *{box-sizing:border-box}body{margin:0;color:#f6f5ff;background:#101017;font:15px system-ui,sans-serif;display:flex;height:100dvh;overflow:hidden;--lime:#cbfa83;--line:#2c2b39}button,input,textarea,select{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;padding:10px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:9px}button:hover{background:#ffffff10}button:disabled{opacity:.45}button:focus-visible{outline:2px solid var(--lime)}.primary{background:var(--lime);color:#192011;font-weight:700;padding:13px 19px}.primary:hover{background:#dfffad}aside{background:#17171f;width:264px;padding:24px 18px;display:flex;flex-direction:column;border-right:1px solid var(--line)}.brand{font-weight:800;letter-spacing:-1px;font-size:24px;display:flex;align-items:center;gap:11px;margin:0 6px 34px}.logo{height:29px;width:29px;border:3px solid var(--lime);border-radius:50%;position:relative}.logo:after{content:"";position:absolute;inset:6px -10px;border:2px solid var(--lime);border-radius:50%;transform:rotate(-33deg)}small,label{color:#aaa9bc;font-size:13px}h4{font-size:11px;letter-spacing:1.7px;color:#9795aa;margin:33px 10px 12px}nav{overflow:auto;flex:1}nav button{width:100%;justify-content:start;text-align:left;margin-bottom:4px}.selected{background:#2b293c}b,small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button span,header div{min-width:0}.bot{flex:none;width:42px;height:42px;image-rendering:pixelated;border-radius:13px}main{min-width:0;flex:1;display:flex;flex-direction:column}header{display:flex;align-items:center;padding:15px 4%;border-bottom:1px solid var(--line);gap:12px}#edit{margin-left:auto;border:1px solid #383745;font-size:14px}svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#menu,#closeNav{display:none}section{flex:1;overflow:auto}.wrap,footer{width:min(760px,92%);margin:auto}#hero{position:relative;border-radius:23px;overflow:hidden;margin:clamp(18px,5vh,60px) 0 26px;text-align:center;background:#201c3b;padding:35px 15px 31px;isolation:isolate}#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}#hero .bot{width:84px;height:84px;border-radius:23px;box-shadow:0 0 0 5px #ffffff20}h1{font-size:30px;margin:11px 0 4px;letter-spacing:-1px;overflow-wrap:anywhere}#hero p{margin:0;color:#eeeaff;font-weight:500;text-shadow:0 1px 5px #111}.msg{display:flex;gap:12px;margin:18px 0;align-items:start}.bubble{background:#20202c;padding:14px 17px;border-radius:4px 18px 18px;line-height:1.55;max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere}.me{justify-content:end}.me .bubble{background:#423867;border-radius:18px 4px 18px 18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px 54px}.chips button{border:1px solid #413b57;color:#d4c7ff;font-size:13px;border-radius:24px;padding:9px 14px}footer{padding:9px 0 max(14px,env(safe-area-inset-bottom))}#composer{display:flex;gap:6px;align-items:end;background:#20202b;border:1px solid #3c3b4c;border-radius:22px;padding:10px}#composer:focus-within{border-color:#9684cd}#send{padding:11px;border-radius:15px}#draft{background:none;border:0;outline:none;resize:none;padding:10px;height:43px;max-height:130px;line-height:23px}footer small{text-align:center;margin-top:9px;font-size:12px}#status{overflow-wrap:anywhere;max-height:22dvh;overflow:auto;color:#d1bbff;font-size:14px;margin-bottom:8px}dialog{color:inherit;background:#1a1924;border:1px solid #434154;border-radius:22px;padding:23px;width:min(440px,94%);max-height:94dvh}dialog::backdrop,#shade{background:#060511b8}dialog p{line-height:1.55;color:#cdccdb}h2{margin:0 0 17px;font-size:22px}label{display:block;margin-bottom:14px}input,textarea,select{background:#101017;border:1px solid #383747;padding:11px;border-radius:10px;width:100%;font-size:16px;margin-top:5px;color:white}#colors,.row{display:flex;gap:10px;align-items:center;margin:12px 0}.row{justify-content:end;margin:17px 0 0}#colors button{padding:4px}.chosen{outline:2px solid var(--lime)}#del{margin-right:auto;color:#ffa8b2}#shade{position:fixed;inset:0;z-index:1}[hidden]{display:none!important}
 @media(max-width:740px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2}aside.open{display:flex}#menu,#closeNav{display:flex;padding:6px}#closeNav{margin-left:auto}header{padding:11px 3%;gap:8px}#edit span{display:none}#hero{padding:23px 8px;margin:17px 0}#hero .bot{width:66px;height:66px}h1{font-size:25px}.chips{margin-left:0}.bubble{font-size:15px}#newTop{display:flex!important}footer small{font-size:11px}}
 #help a,#pickLabel{display:block;text-align:center;padding:12px;color:var(--lime);border:1px solid #48465a;border-radius:14px;margin:10px 0;text-decoration:none;cursor:pointer;font-size:15px}#help small{white-space:normal}#help button{width:100%}#help p{font-size:14px}#status button{color:var(--lime);padding:5px}#actions{display:flex;gap:6px;justify-content:end}#actions button{color:#bfb1ea;font-size:13px}.bubble{max-width:90%}
@@ -22,7 +22,7 @@ header button{min-height:44px;min-width:44px;touch-action:manipulation}header di
 <div id="shade" hidden></div><aside><div class="brand"><i class="logo"></i>CaipirIA<button id="closeNav" aria-label="Fechar">×</button></div><button class="primary" id="create">＋ Criar IA</button><h4>MINHAS IAS</h4><nav></nav><h4>CONVERSAS</h4><div id="historyList"></div><button id="info">Conexão e privacidade</button></aside>
 <main><header><button id="menu" aria-label="Ver conversas" title="Conversas"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h12"/></svg></button><div id="icon"></div><div><b id="title"></b><small id="type"></small></div><button id="edit" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Editar IA</span></button><button class="primary" id="newTop" style="display:none;padding:9px 12px" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 9-8 2 2-8 9z"/></svg></button></header>
 <section><div class="wrap"><div id="hero"><canvas id="sky"></canvas><div id="portrait"></div><h1></h1><p></p></div><div id="chat" aria-live="polite"></div><div class="chips"></div></div></section>
-<footer><div id="status" role="status"></div><button id="onlineBar">Conectar IA</button><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA Online · As respostas podem conter erros.</small></footer></main>
+<footer><div id="status" role="status"></div><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Local</option><option value="plus">CaipirIA Plus · Puter</option></select><button id="onlineBar">Conectar IA</button><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA Free / Plus · As respostas podem conter erros.</small></footer></main>
 <dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><div id="colors"></div><label>Nome<input id="name" required maxlength="24" placeholder="Ex. Luna"></label><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="600" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label><label>Primeira mensagem<input id="hello" maxlength="200" placeholder="Oi! Bora conversar?"></label><div class="row"><button type="button" id="del">Excluir</button><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div></form></dialog>
 <dialog id="help">
 <h2>CaipirIA Online</h2>
@@ -162,7 +162,25 @@ data=next;render();dialog.close();statusNode.textContent='Backup importado.'
 function session(){
 try{return !!globalThis.puter?.auth?.isSignedIn()}catch{return false}
 }
+let mode='free', engine=null, loadingEngine=null;
+try{mode=localStorage.getItem('caipiria-mode')==='plus'?'plus':'free'}catch{}
+$('#plan').value=mode;
+$('#plan').onchange=()=>{if(busy)stop('Resposta interrompida.');mode=$('#plan').value;try{localStorage.setItem('caipiria-mode',mode)}catch{};statusNode.textContent='';state()};
+async function localEngine(current){
+ if(engine)return engine;
+ if(!navigator.gpu)throw Error('webgpu');
+ if(!loadingEngine){loadingEngine=(async()=>{
+ const lib=await import('https://esm.run/@mlc-ai/web-llm');
+ const models=lib.prebuiltAppConfig.model_list;
+ const model=models.find(m=>m.model_id==='Qwen2.5-0.5B-Instruct-q4f16_1-MLC')||models.find(m=>/Qwen2.5-0.5B-Instruct/.test(m.model_id))||models.find(m=>/SmolLM2-360M-Instruct/.test(m.model_id));
+ if(!model)throw Error('localmodel');
+ return await lib.CreateMLCEngine(model.model_id,{initProgressCallback:p=>{if(job&&mode==='free')statusNode.textContent='Preparando modelo gratuito: '+Math.round((p.progress||0)*100)+'%';}});
+ })().then(e=>engine=e).finally(()=>loadingEngine=null);}
+ return await loadingEngine;
+}
 function state(){
+if(mode==='free'){$('#onlineBar').textContent=engine?'Modo gratuito pronto':'Modo gratuito · informações';$('#onlineBar').className=engine?'live':'';return;}
+
 if(!validSite()){
 connected=false;$('#connect').hidden=true;$('#disconnect').hidden=true
 $('#onlineBar').textContent='Arquivo local · Ver instruções'
@@ -179,6 +197,7 @@ $('#disconnect').hidden=!connected
 $('#connection').textContent=connected?'Sua conta Puter está conectada.':'Entre no Puter para conversar sem baixar um modelo.'
 }
 function connectUI(){
+if(mode==='free'){drawer(false);statusNode.textContent='O modo gratuito usa um modelo no aparelho. O primeiro uso baixa arquivos grandes e exige WebGPU. Não usa créditos. Para usar Puter, selecione Plus.';return;}
 drawer(false)
 if(busy)stop('Envio interrompido. A mensagem ficou no campo de texto.')
 state()
@@ -260,14 +279,15 @@ $('#send svg path').setAttribute('d',on?'M6 6h12v12H6Z':'M12 21V3m-8 8 8-8 8 8')
 $('#onlineBar').hidden=on
 }
 function stop(msg){
-const old=job;job=null
+const old=job;job=null;if(old&&mode==='free'&&engine)try{engine.interruptGenerate()}catch{}
 if(old){clearTimeout(old.timer);old.ctrl.abort()}
 lock(false);render();statusNode.textContent=msg
 }
 function fail(err){
 let code=[err?.error,err?.msg,err?.code,err?.message,err?.error?.code,err?.error?.message,err?.status,typeof err==='string'?err:''].join(' ')
 let reason='A conexão falhou. Tua pergunta ficou salva.'
-if(/credit|balance|quota|payment|402|fund|spending/i.test(code))reason='Verifique o saldo e os limites da conta Puter antes de tentar novamente.'
+if(/webgpu|adapter|device lost|localmodel|out of memory|shader/i.test(code))reason='O modelo local não é compatível com este aparelho ou não há memória suficiente. Nenhuma cobrança foi feita.';
+else if(/credit|balance|quota|payment|402|fund|spending/i.test(code))reason='Verifique o saldo e os limites da conta Puter antes de tentar novamente.'
 else if(/auth|token expired|login|401|403|permission/i.test(code))reason='Confira a autorização da conta Puter.'
 else if(/429|rate.limit/i.test(code))reason='Limite temporário atingido. Aguarde antes de enviar de novo.'
 else if(/timeout/i.test(code))reason='O serviço demorou para responder. Tua pergunta ficou salva.'
@@ -291,8 +311,14 @@ $('#actions')?.remove();$('.chips').hidden=true
 message('user',txt);let bubble=message('assistant','');bubble.className='bubble waiting';bottom()
 let answer=''
 try{
-watch()
-const stream=await puter.ai.chat(request.messages,false,{model:'openai/gpt-4.1-mini',stream:true,max_tokens:4096,signal:current.ctrl.signal})
+let stream;
+if(mode==='free'){
+statusNode.textContent='Preparando o modo gratuito…';
+const local=await localEngine(current);if(job!==current)return;
+statusNode.textContent='';watch();
+const messages=[request.messages[0],...request.messages.slice(1,-1).slice(-4),request.messages.at(-1)].map(m=>({...m,content:m.content.slice(0,1800)}));
+stream=await local.chat.completions.create({messages,stream:true,max_tokens:768,temperature:0.5});
+}else{watch();stream=await puter.ai.chat(request.messages,false,{model:'openai/gpt-4.1-mini',stream:true,max_tokens:4096,signal:current.ctrl.signal})}
 if(job!==current)return
 if(stream?.error)throw stream.error
 if(stream?.[Symbol.asyncIterator]){
@@ -300,7 +326,7 @@ for await(const part of stream){
 if(job!==current)return
 if(part?.error||part?.type==='error')throw part.error||part
 if(part?.type&&part.type!=='text'&&part.type!=='text-delta')continue
-let piece=textOf(part)
+let piece=part?.choices?.[0]?.delta?.content||textOf(part)
 if(!piece)continue
 watch()
 let pane=$('section'),follow=pane.scrollHeight-pane.scrollTop-pane.clientHeight<100
@@ -321,10 +347,11 @@ e.preventDefault()
 if(busy)return stop('Resposta interrompida.')
 let t=draft.value.trim();if(!t)return
 cur().draft=t;save()
-if(!validSite()||!session()||!connected){connectUI();return}
+if(mode==='plus'&&(!validSite()||!session()||!connected)){connectUI();return}
+if(mode==='plus'&&!confirm('O modo Plus usa créditos Puter e pode gerar cobrança. Continuar?'))return;
 run(t)
 }
 draft.oninput=()=>{cur().draft=draft.value;draft.style.height='43px';draft.style.height=draft.scrollHeight+'px'}
 draft.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#composer').requestSubmit()}}
 state();render()
-</script></html>
+</script><script>if("serviceWorker" in navigator && location.protocol === "https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));}</script></html>
