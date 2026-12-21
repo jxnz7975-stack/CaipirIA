@@ -1,3 +1,4 @@
+import {randomBytes,createHash} from 'node:crypto'
 export const config={rateLimit:{windowLimit:25,windowSize:60,aggregateBy:["ip","domain"]}}
 const reply=(data,status=200,cookie)=>Response.json(data,{status,headers:{'Cache-Control':'private,no-store',...(cookie?{'Set-Cookie':cookie}:{})}})
 const cookie=(token='',seconds=0)=>'__Host-caipir='+token+'; Max-Age='+seconds+'; Secure; HttpOnly; SameSite=Strict; Path=/'
@@ -51,9 +52,23 @@ export default async function handler(req){
  if(!r.ok)throw {status:r.status}
  return r.status===204?{}:r.json()
  }
+ if(action==='exchange'){
+ const verifier=req.headers.get('cookie')?.match(/(?:^|; *)__Host-caipir-pkce=([A-Za-z0-9_-]{64})(?:;|$)/)?.[1]
+ if(!verifier||typeof code!=='string'||!/^[a-zA-Z0-9_-]{16,256}$/.test(code))return err(400)
+ const s=await auth('token?grant_type=pkce',{auth_code:code,code_verifier:verifier})
+ if(!s.access_token||!s.user?.email_confirmed_at||!s.user.id||!(s.expires_in>0))return err(401)
+ const res=reply({id:s.user.id},200,cookie(s.access_token,Math.min(s.expires_in,3600)))
+ res.headers.append('Set-Cookie','__Host-caipir-pkce=; Max-Age=0; Secure; HttpOnly; SameSite=Lax; Path=/')
+ return res
+ }
  if(action==='send'||action==='verify'){
  if(typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email)||email.length>254)return err(400)
- if(action==='send'){await auth('otp',{email,create_user:true});return reply({ok:true})}
+ if(action==='send'){
+ const verifier=randomBytes(48).toString('base64url')
+ const challenge=createHash('sha256').update(verifier).digest('base64url')
+ await auth('otp',{email,create_user:true,code_challenge:challenge,code_challenge_method:'s256'})
+ return reply({ok:true},200,'__Host-caipir-pkce='+verifier+'; Max-Age=3600; Secure; HttpOnly; SameSite=Lax; Path=/')
+ }
  if(typeof code!=='string'||!/^\d{6,10}$/.test(code))return err(400)
  const s=await auth('verify',{email,token:code,type:'email'})
  if(!s.access_token||!s.user?.email_confirmed_at)return err(401)
