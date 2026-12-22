@@ -957,7 +957,26 @@ window.addEventListener('pagehide',()=>{if(batch19?.remaining?.length)cur().draf
 draft.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#composer').requestSubmit()}}
 let voiceActive=false, recognition=null, listening=false, voiceEpoch=0, voiceTimer;
 const voiceState=$('#voiceState'),voiceDialog=$('#voiceDialog');
-function spokenText(text){return String(text).replace(/```[\s\S]*?```/g,' Trecho de código disponível no chat. ').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/\[\d+\]/g,'').replace(/\p{Regional_Indicator}|\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\uFE0F\uFE0E\u200D\u20E3]/gu,'').replace(/[*#`_~|]/g,'').replace(/\s+/g,' ').trim()}
+function voiceSpeed(){
+ const saved=Number(localStorage.getItem('caipiria-rate'));
+ return saved>=0.7&&saved<=1.3?saved:1.15;
+}
+function speechParts(text){
+ const parts=[];
+ while(text.length>650){
+  const sample=text.slice(0,651);
+  const ends=[...sample.matchAll(/[.!?…]["”»)]?\s/g)];
+  const end=ends.at(-1);
+  const boundary=end?end.index+end[0].length-1:0;
+  let cut=boundary>=250?boundary:sample.lastIndexOf(' ');
+  if(cut<1)cut=/[\uD800-\uDBFF]/.test(text[649])?649:650;
+  parts.push(text.slice(0,cut));
+  text=text.slice(cut).trimStart();
+ }
+ if(text)parts.push(text);
+ return parts;
+}
+function spokenText(text){return String(text).replace(/```[\s\S]*?```/g,' Trecho de código disponível no chat. ').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/\[\d+\]/g,'').replace(/\p{Regional_Indicator}|\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\uFE0F\uFE0E\u200D\u20E3]/gu,'').replace(/[*#`_~|]/g,'').replace(/([\p{L}\d]) *\n+/gu,'$1. ').replace(/\s+/g,' ').trim()}
 function voicePhase(text,phase){voiceState.textContent=text;voiceDialog.dataset.phase=phase}
 function nextListen(){clearTimeout(voiceTimer);voiceTimer=setTimeout(listenVoice,450)}
 function listenVoice(){if(!voiceActive||busy||batch19||listening||window.speechSynthesis?.speaking)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voicePhase('Microfone indisponível neste navegador.','idle');return}const r=recognition=new R();const epoch=voiceEpoch;let received=false,failed=false;listening=true;r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=3;r.onstart=()=>{if(epoch===voiceEpoch)voicePhase('Ouvindo…','listen')};r.onend=()=>{if(recognition!==r)return;listening=false;if(voiceActive&&epoch===voiceEpoch&&!received&&!failed){voicePhase('Sua vez','idle');nextListen()}};r.onerror=e=>{failed=true;if(epoch===voiceEpoch)voicePhase('Microfone: '+e.error+'. Toque para tentar novamente.','idle')};r.onresult=e=>{if(epoch!==voiceEpoch||!voiceActive||received)return;received=true;const t=Array.from(e.results).map(x=>x[0].transcript).join(' ').trim();if(!t){nextListen();return;}$('#voiceText').textContent=t;voicePhase('Pensando…','think');draft.value=t;$('#composer').requestSubmit()};try{r.start()}catch{listening=false;voicePhase('Toque para iniciar o microfone.','idle')}}
@@ -976,8 +995,8 @@ async function playTextVoice(answer){
  if(!window.speechSynthesis){notify('Voz do aparelho indisponível.');return;}const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';applyVoicePrefs(u);speechSynthesis.speak(u);notify('Voz do aparelho');return;}
  const controller=neuralAbort=new AbortController();
  try{notify('Conectando ao Azure…');
- for(const part of text.match(/.{1,650}(?:\s|$)|\S{1,650}/gs)||[]){
- const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',q:part.trim()}),signal:controller.signal});
+ for(const part of speechParts(text)){
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',q:part.trim(),voiceRate:voiceSpeed()}),signal:controller.signal});
  if(!r.ok)throw await voiceError(r);if(!r.headers.get('content-type')?.includes('audio/'))throw Error('Resposta sem áudio');
  const blob=await r.blob();if(controller.signal.aborted)return;
  neuralURL=URL.createObjectURL(blob);const audio=neuralAudio=new Audio(neuralURL);
@@ -993,9 +1012,9 @@ async function voiceReply(answer){
  const text=spokenText(answer);$('#voiceText').textContent=text;voicePhase('Preparando voz neural…','think');
  const controller=neuralAbort=new AbortController();
  try{
- const parts=text.match(/.{1,650}(?:\s|$)|\S{1,650}/gs)||[];
+ const parts=speechParts(text);
  for(const part of parts){if(epoch!==voiceEpoch||!voiceActive)return;
- const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',q:part.trim()}),signal:controller.signal});
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'tts',q:part.trim(),voiceRate:voiceSpeed()}),signal:controller.signal});
  if(!r.ok)throw await voiceError(r);
  const blob=await r.blob();if(epoch!==voiceEpoch)return;
  neuralURL=URL.createObjectURL(blob);const audio=neuralAudio=new Audio(neuralURL);voicePhase('Respondendo · Thalita Neural','speak');
@@ -1031,12 +1050,15 @@ group('♬　Voz',btn('Abrir conversa por voz',()=>{$('#editor').close();$('#voi
 const menu=$('#conversationMenu');$('#chatOptions').onclick=()=>{$('#conversationTitle').textContent=cur().log[0]?.content?.slice(0,80)||'Conversa atual';menu.showModal()};const originalRender=render;render=function(){originalRender();let box=$('#historyList');let a=cur();for(let i=0;i<(a.threads||[]).length;i++){let t=a.threads[i],b=box.children[i+2];if(b&&t.archived)b.hidden=true;if(b&&t.pinned)b.textContent='📌 '+b.textContent;if(b&&t.project)b.textContent='['+t.project+'] '+b.textContent}};
 menu.addEventListener('click',async e=>{let act=e.target.dataset.act;if(!act)return;menu.close();if(busy)return alert('Aguarde a resposta terminar.');let a=cur();if(act==='new')switchThread(-1);if(act==='share'){let text=a.log.map(m=>(m.role==='user'?'Você':'CaipirIA')+': '+m.content).join('\n\n');if(!text)return;if(!confirm('Compartilhar o conteúdo desta conversa?'))return;try{if(navigator.share)await navigator.share({title:'CaipirIA',text});else await navigator.clipboard.writeText(text)}catch{}}if(act==='search'){let q=prompt('Buscar nesta conversa');if(q){let hits=[...document.querySelectorAll('#chat .bubble')].filter(b=>b.textContent.toLowerCase().includes(q.toLowerCase()));if(hits.length){hits[0].scrollIntoView({block:'center'});hits[0].animate([{background:'#777'},{background:'transparent'}],1800)}else alert('Nenhuma ocorrência nas mensagens exibidas.')}}if(act==='delete'&&confirm('Excluir esta conversa deste aparelho?')){a.log=[];a.draft='';a.project='';save();render()}if(act==='pin'||act==='archive'){if(!a.log.length)return;let t={log:a.log,draft:a.draft,project:a.project,pinned:act==='pin',archived:act==='archive'};((a.threads||(a.threads=[]))).unshift(t);a.log=[];a.draft='';a.project='';save();render()}});group('▣　Conversas arquivadas',btn('Ver conversas arquivadas',()=>{let a=cur(),ts=a.threads||[];let d=el('dialog');d.append(el('h3','','Arquivadas'));ts.forEach((t,i)=>{if(t.archived)d.append(btn(t.log[0]?.content||'Conversa',()=>{t.archived=false;save();d.close();d.remove();$('#editor').close();switchThread(i)}))});d.append(btn('Fechar',()=>{d.close();d.remove()}));document.body.append(d);d.showModal()}));})();
 </script><style>#attachLocal{font-size:25px;padding:6px}#projectBadge{font-size:12px;color:#aaa;padding:4px 12px}#localTools label{margin-top:12px}</style><script>
-function applyVoicePrefs(u){u.rate=Number(localStorage.getItem('caipiria-rate')||1.0);u.pitch=1.0;const name=localStorage.getItem('caipiria-voice');const voices=speechSynthesis.getVoices();const pt=voices.filter(v=>/^pt[-_]BR/i.test(v.lang));const score=v=> (/natural|neural|premium|enhanced/i.test(v.name)?12:0)+(/female|feminina|luciana|francisca|maria|helena|google português/i.test(v.name)?8:0)+(!v.localService?2:0);const v=pt.find(v=>v.name===name)||pt.sort((a,b)=>score(b)-score(a))[0];if(v)u.voice=v;}
+function applyVoicePrefs(u){u.rate=voiceSpeed();u.pitch=1.0;const name=localStorage.getItem('caipiria-voice');const voices=speechSynthesis.getVoices();const pt=voices.filter(v=>/^pt[-_]BR/i.test(v.lang));const score=v=> (/natural|neural|premium|enhanced/i.test(v.name)?12:0)+(/female|feminina|luciana|francisca|maria|helena|google português/i.test(v.name)?8:0)+(!v.localService?2:0);const v=pt.find(v=>v.name===name)||pt.sort((a,b)=>score(b)-score(a))[0];if(v)u.voice=v;}
 (()=>{
 const make=(label,fn)=>{const b=el('button','',label);b.type='button';b.onclick=fn;return b};
 const form=$('#settings'), group=el('details');group.id='localTools';group.append(el('summary','','Recursos locais e voz'));form.insertBefore(group,form.querySelector('.row'));
-let neural=el('input');neural.type='checkbox';neural.checked=localStorage.getItem('caipiria-neural')!=='false';neural.onchange=()=>localStorage.setItem('caipiria-neural',String(neural.checked));group.append(el('label','','Voz neural Thalita (requer configuração do fundador)'),neural);let rate=el('input');rate.type='range';rate.min='.7';rate.max='1.3';rate.step='.1';rate.value=localStorage.getItem('caipiria-rate')||'1';rate.oninput=()=>localStorage.setItem('caipiria-rate',rate.value);group.append(el('label','','Velocidade da voz'),rate);
-let voices=el('select');function refreshVoices(){voices.replaceChildren(new Option('Voz padrão',''));for(const v of window.speechSynthesis?.getVoices()||[])voices.append(new Option(v.name+' ('+v.lang+')',v.name));voices.value=localStorage.getItem('caipiria-voice')||'';}refreshVoices();window.speechSynthesis?.addEventListener('voiceschanged',refreshVoices);voices.onchange=()=>localStorage.setItem('caipiria-voice',voices.value);group.append(el('label','','Voz do aparelho'),voices,make('Testar voz',()=>playTextVoice('Oi! Tudo bem? Esta é a minha voz.')));
+let neural=el('input');neural.type='checkbox';neural.checked=localStorage.getItem('caipiria-neural')!=='false';neural.onchange=()=>localStorage.setItem('caipiria-neural',String(neural.checked));group.append(el('label','','Voz neural Thalita (requer configuração do fundador)'),neural);let rate=el('input');rate.type='range';rate.min='.7';rate.max='1.3';rate.step='.05';rate.value=String(voiceSpeed());rate.id='voiceSpeedControl';
+ const speedLabel=el('label');speedLabel.htmlFor=rate.id;
+ const showSpeed=()=>{speedLabel.textContent='Velocidade da voz · '+Number(rate.value).toFixed(2).replace('.',',')+'×';};
+ rate.oninput=()=>{localStorage.setItem('caipiria-rate',rate.value);showSpeed()};showSpeed();group.append(speedLabel,rate);
+let voices=el('select');function refreshVoices(){voices.replaceChildren(new Option('Voz padrão',''));for(const v of window.speechSynthesis?.getVoices()||[])voices.append(new Option(v.name+' ('+v.lang+')',v.name));voices.value=localStorage.getItem('caipiria-voice')||'';}refreshVoices();window.speechSynthesis?.addEventListener('voiceschanged',refreshVoices);voices.onchange=()=>localStorage.setItem('caipiria-voice',voices.value);group.append(el('label','','Voz do aparelho'),voices,make('Testar voz',()=>playTextVoice('Oi, tudo bem? Me conta, o que você quer fazer hoje?')));
 
 const neuralStatus=el('p','','Teste a voz selecionada sem microfone.');neuralStatus.id='neuralStatus';neuralStatus.setAttribute('role','status');group.append(neuralStatus);
 const file=el('input');file.type='file';file.accept='.txt,.md,.csv,.json,.log,.html,.js,.css,.xml';file.hidden=true;document.body.append(file);$('#composer').prepend(make('＋',()=>{if(!busy)file.click()}));$('#composer').firstChild.id='attachLocal';$('#attachLocal').ariaLabel='Anexar arquivo de texto';file.onchange=async()=>{let f=file.files[0];file.value='';if(!f||busy)return;if(f.size>1000000)return alert('Arquivo muito grande. Escolha até 1 MB.');try{let text=await f.text();let prefix='Analise o arquivo '+f.name+':\n';let max=2400-prefix.length;draft.value=prefix+text.slice(0,max);draft.oninput();draft.focus();statusNode.textContent=text.length>max?'Trecho anexado. O restante não foi incluído.':'Arquivo anexado. Revise e envie.'}catch{alert('Não foi possível ler o arquivo.')}};
