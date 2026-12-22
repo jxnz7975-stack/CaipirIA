@@ -249,11 +249,12 @@ export async function onRequest({request:req,env}){
     const free=rows.filter(m=>m.id.endsWith(':free')&&Number(m.pricing?.prompt)===0&&Number(m.pricing?.completion)===0);
     const patterns=mode==='code'?[/intellect-4/i,/nemotron.*ultra/i,/nemotron.*super/i]:mode==='think'?[/nemotron.*ultra/i,/intellect-4/i,/nemotron.*super/i]:[/nemotron.*super/i,/nemotron.*ultra/i,/intellect-4/i];
     const ids=[...new Set([...patterns.map(p=>free.find(m=>p.test(m.id))?.id).filter(Boolean),'openrouter/free'])];
-    for(const model of ids.slice(0,4)){
+    for(const model of ids.slice(0,3)){
      try{
-      const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model,messages:clean,max_tokens:2048,temperature:0.3}),signal:AbortSignal.timeout(12000)});
+      const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model,messages:clean,max_tokens:2048,temperature:0.3}),signal:AbortSignal.timeout(10000)});
       providerStatus=r.status;
-      if([401,402,403,429].includes(r.status))break;
+      if([401,402,403].includes(r.status))break;
+      if(r.status===429){const error=await r.json().catch(()=>({}));const msg=String(error.error?.message||'');if(/daily|per.day|account|key limit|quota exhausted/i.test(msg))break;const wait=Number(r.headers.get('Retry-After'));if(wait>5)break;await new Promise(resolve=>setTimeout(resolve,Math.max(1000,wait*1000||0)));continue;}
       if(!r.ok)continue;
       const j=await r.json(),answer=j.choices?.[0]?.message?.content;
       if(typeof answer==='string'&&answer.trim())return reply({answer:answer.trim(),model:j.model||model});
