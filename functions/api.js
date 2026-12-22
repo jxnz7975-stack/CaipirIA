@@ -100,7 +100,8 @@ export async function onRequest({request:req,env}){
  }catch(e){
   console.error("Falha na API", {
     status: e.status || 502,
-    tipo: e.name || "AuthError"
+    tipo: e.name || "AuthError",
+mensagem: String(e.message || "").slice(0, 200)
   });
   return err([400,401,403,422,429].includes(e.status)?e.status:502);
  }
