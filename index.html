@@ -22,7 +22,9 @@ header button{min-height:44px;min-width:44px;touch-action:manipulation}header di
 .answerTools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.answerTools button{font-size:12px;padding:6px 9px;opacity:.8}.light body,.light main,.light section,.light header,.light footer{background:#fafafa!important;color:#222!important}.light aside,.light dialog,.light #composer,.light input,.light textarea,.light select,.light .me .bubble{background:#eaeaea!important;color:#222!important}.light button,.light label,.light small,.light #status,.light .bubble,.light #draft{color:#222!important}.light .primary{background:#c6f683!important;color:#222!important}.light .bubble pre{background:#e5e5e5!important;color:#222!important}
 nav[hidden],#info[hidden],#actions{display:none!important}.logo{background:white url('./icon-192.png') center/cover;border:0;border-radius:9px;width:36px;height:36px}.logo:after{display:none}.msg:not(.me) .bubble{flex:1;max-width:100%;user-select:none;-webkit-touch-callout:none}#messageMenu{width:min(92vw,420px);border-radius:22px;padding:20px}#messageMenu button{width:100%;justify-content:flex-start;padding:15px}#edit{justify-content:flex-start;margin-top:auto;font-size:16px}#messageMenu::backdrop{background:#0008}
 </style>
-<style>#launchIntro{position:fixed;inset:0;z-index:2147483647;background:#fff;color:#111;display:grid;place-items:center;pointer-events:none;animation:launchExit 1.15s both}#launchIntro>div{text-align:center;animation:launchRise .65s cubic-bezier(.2,.8,.2,1) both}#launchIntro svg{width:84px;height:108px;display:block;margin:0 auto 20px}#launchIntro path{stroke-dasharray:290;stroke-dashoffset:290;animation:launchDraw .65s ease forwards}#launchIntro strong{font:700 28px system-ui;letter-spacing:-1.3px;animation:launchRise .55s .12s both}@keyframes launchDraw{to{stroke-dashoffset:0}}@keyframes launchRise{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}@keyframes launchExit{0%,68%{opacity:1}100%{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){#launchIntro,#launchIntro *{animation:none!important}#launchIntro{display:none}}</style><div id="launchIntro" aria-hidden="true"><div><svg viewBox="0 0 84 108" fill="none"><path d="M42 7 C24 7 9 39 9 66 C9 87 23 101 42 101 C61 101 75 87 75 66 C75 39 60 7 42 7 Z" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><strong>CaipirIA</strong></div></div><script>setTimeout(()=>document.getElementById('launchIntro')?.remove(),1250);</script><div id="shade" hidden></div><aside><div class="brand"><i class="logo"></i>CaipirIA<button id="closeNav" aria-label="Fechar">×</button></div><nav hidden></nav><h4>CONVERSAS</h4><div id="historyList"></div><button id="edit">⚙ Configurações</button><button id="info" hidden>Conexão e privacidade</button></aside>
+<style>#launchIntro{position:fixed;inset:0;z-index:2147483647;background:#fff;color:#111;display:grid;place-items:center;pointer-events:none;animation:launchExit 1.15s both}#launchIntro>div{text-align:center;animation:launchRise .65s cubic-bezier(.2,.8,.2,1) both}#launchIntro svg{width:84px;height:108px;display:block;margin:0 auto 20px}#launchIntro path{stroke-dasharray:290;stroke-dashoffset:290;animation:launchDraw .65s ease forwards}#launchIntro strong{font:700 28px system-ui;letter-spacing:-1.3px;animation:launchRise .55s .12s both}@keyframes launchDraw{to{stroke-dashoffset:0}}@keyframes launchRise{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}@keyframes launchExit{0%,68%{opacity:1}100%{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){#launchIntro,#launchIntro *{animation:none!important}#launchIntro{display:none}}</style><div id="launchIntro" aria-hidden="true"><div><svg viewBox="0 0 84 108" fill="none"><path d="M42 7 C24 7 9 39 9 66 C9 87 23 101 42 101 C61 101 75 87 75 66 C75 39 60 7 42 7 Z" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><strong>CaipirIA</strong></div></div><script>setTimeout(()=>document.getElementById('launchIntro')?.remove(),1250);</script><div id="shade" hidden></div><aside id="chatDrawer" aria-label="Conversas"><div class="brand"><i class="logo"></i>CaipirIA<button id="closeNav" aria-label="Fechar">×</button></div><nav hidden></nav><div id="quickChats"><button id="startChat">＋ Nova conversa</button></div>
+<input type="search" id="findChat" placeholder="Buscar nas conversas" aria-label="Buscar nas conversas">
+<h4>CONVERSAS</h4><div id="historyList"></div><button id="edit">⚙ Configurações</button><button id="info" hidden>Conexão e privacidade</button></aside>
 <script>
 if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:function(i){return this[i<0?this.length+i:i]},configurable:true})
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...items){this.textContent="";this.append(...items)}
@@ -279,10 +281,10 @@ addEventListener('DOMContentLoaded',async()=>{
 #dialog12 .account-details small{display:block;margin-top:12px;color:#bcb7cc}
 #dialog12 .account-session{font-size:12px;color:#b9dfc9}
 #dialog12.account-modern button.account-logout{background:#ffb5b50a;border:1px solid #ffb5b54a;color:#ffc5c5}
-</style><dialog id="dialog12"></dialog><main><header><button id="menu" aria-label="Ver conversas" title="Conversas"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h12"/></svg></button><div id="icon"></div><div><b id="title"></b><small id="type"></small></div><button class="primary" id="newTop" style="display:none;padding:9px 12px" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 9-8 2 2-8 9z"/></svg></button><button id="account12">Entrar</button><button id="chatOptions" aria-label="Opções da conversa">⋯</button></header>
+</style><dialog id="dialog12"></dialog><main><header><button id="menu" aria-controls="chatDrawer" aria-expanded="false" aria-label="Ver conversas" title="Conversas"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2ZM7 8h10M7 13h6"/></svg></button><div id="icon"></div><div><b id="title"></b><small id="type"></small></div><button class="primary" id="newTop" style="display:none;padding:9px 12px" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 9-8 2 2-8 9z"/></svg></button><button id="account12">Entrar</button><button id="chatOptions" aria-label="Opções da conversa">⋯</button></header>
 <section><div class="wrap"><div id="hero"><canvas id="sky"></canvas><div id="portrait"></div><h1></h1><p></p></div><div id="chat" aria-live="polite"></div><div class="chips"></div></div></section>
 <footer><div id="status" role="status"></div><button hidden id="onlineBar">Conectar IA</button><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button type="button" id="voiceStart" aria-label="Modo de voz">◉</button><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA 1.5 Thalita Voice · Pesquisa online automática · Evite dados pessoais.</small></footer></main>
-<dialog id="messageMenu"><h3>Opções da resposta</h3><div id="messageMenuItems"></div><form method="dialog"><button>Fechar</button></form></dialog><dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Versão:</b> 1.5 Thalita Voice<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (automático) e Plus (Puter).</p><small>A CaipirIA utiliza modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Automático</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small><p><small>Free usa a nuvem com autorização ou o aparelho. Plus: utiliza créditos Puter e pode gerar custos. Confira os limites da sua conta antes de ativar.</small></p></details><details><summary>Aparência e acessibilidade</summary><label>Tema<select id="themeChoice"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></details><details><summary>Comparar planos</summary><p>Free usa a nuvem com autorização e cota disponível. A alternativa local exige WebGPU e download inicial. Plus: modelo remoto via Puter, sujeito aos limites e custos da conta. Não há assinatura própria da CaipirIA.</p></details><details><summary>Personalização e memória</summary><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="2400" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label></details><div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div><button type="button" id="clearMemory">Apagar memória do perfil</button></form></dialog>
+<dialog id="messageMenu"><h3>Opções da resposta</h3><div id="messageMenuItems"></div><form method="dialog"><button>Fechar</button></form></dialog><dialog id="editor"><form id="settings"><h2 tabindex="-1" autofocus></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Versão:</b> 1.5 Thalita Voice<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (automático) e Plus (Puter).</p><small>A CaipirIA utiliza modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Automático</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small><p><small>Free usa a nuvem com autorização ou o aparelho. Plus: utiliza créditos Puter e pode gerar custos. Confira os limites da sua conta antes de ativar.</small></p></details><details><summary>Aparência e acessibilidade</summary><label>Tema<select id="themeChoice"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></details><details><summary>Comparar planos</summary><p>Free usa a nuvem com autorização e cota disponível. A alternativa local exige WebGPU e download inicial. Plus: modelo remoto via Puter, sujeito aos limites e custos da conta. Não há assinatura própria da CaipirIA.</p></details><details><summary>Personalização e memória</summary><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="2400" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label></details><div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div><button type="button" id="clearMemory">Apagar memória do perfil</button></form></dialog>
 <dialog id="voiceDialog"><h2>Conversa por voz</h2><div id="voiceOrb">◉</div><p id="voiceState" role="status">Pronto</p><p id="voiceText"></p><small>O reconhecimento de voz pode usar serviços do navegador.</small><button id="voiceListen">Falar / interromper</button><button id="voiceEnd">Encerrar</button></dialog><dialog id="help">
 <h2>CaipirIA Online</h2>
 <p id="connection">Conecte sua conta Puter para usar a IA pela internet.</p>
@@ -321,7 +323,7 @@ try{let saved=JSON.parse(localStorage.getItem(storage12)||(!localProfile&&localS
 if(data.list[0].name==='Nova')data.list[0].name='CaipirIA'
 let cur=()=>{data.id=0;let a=data.list[0];if(data.list.length>1){a.threads=[...(a.threads||[]),...data.list.slice(1).flatMap(v=>[{log:v.log||[],draft:v.draft||'',project:v.project||'',pinned:!!v.pinned,archived:!!v.archived},...(v.threads||[])])];data.list=[a]}a.name='CaipirIA';a.hello='';return a},busy=false,editing,color,pending=null
 function save(){try{localStorage.setItem(storage12,JSON.stringify(data))}catch{$('#note').textContent='Não foi possível salvar neste navegador.'}}
-function drawer(on){$('aside').classList.toggle('open',on);$('#shade').hidden=!on}
+function drawer(on){$('#menu').setAttribute('aria-expanded',String(on));if(on){$('#findChat').value='';drawChats()}$('aside').classList.toggle('open',on);$('#shade').hidden=!on}
 $('#menu').onclick=()=>drawer(true);$('#shade').onclick=$('#closeNav').onclick=()=>drawer(false)
 function formatAnswer(node,txt){
  node.textContent=txt;
@@ -360,18 +362,35 @@ if(a.log.length||a.draft)threads.unshift({log:a.log,draft:a.draft,project:a.proj
 a.log=target.log;a.draft=target.draft||'';a.project=target.project||'';a.pinned=!!target.pinned;a.archived=false;save();drawer(false);statusNode.textContent='';render()
 }
 $('#newTop').onclick=()=>switchThread(-1)
+const foldMenu=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+function drawChats(){
+ const a=cur(),box=$('#historyList'),query=foldMenu($('#findChat').value)
+ box.replaceChildren()
+ const items=[a,...(a.threads||[])].map((t,i)=>({t,i})).filter(({t,i})=>!t.archived&&(!i||t.log.length||t.draft))
+ items.sort((x,y)=>Number(!!y.t.pinned)-Number(!!x.t.pinned))
+ for(const {t,i} of items){
+  const title=t.log[0]?.content||t.draft||'Conversa atual'
+  if(query&&![title,t.project||'',t.draft||''].some(x=>foldMenu(x).includes(query))&&!t.log.some(m=>foldMenu(m.content).includes(query)))continue
+  const b=el('button',i?'':'selected')
+  const label=el('span','',title);b.append(label)
+  const info=[t.pinned?'Fixada':'',!i?'Atual':'',t.project].filter(Boolean)
+  if(info.length)b.append(el('small','',info.join(' · ')))
+  b.onclick=()=>i?switchThread(i-1):drawer(false)
+  box.append(b)
+ }
+ if(!box.childElementCount)box.append(el('p','','Nenhuma conversa encontrada.'))
+}
+$('#findChat').oninput=drawChats
+$('#startChat').onclick=()=>switchThread(-1)
 function render(){
-let box=$('#historyList');box.replaceChildren()
-let current=el('button','selected',cur().log[0]?.content||cur().draft||'Conversa atual');current.onclick=()=>drawer(false);box.append(current)
-let fresh=el('button','','＋ Nova conversa');fresh.onclick=()=>switchThread(-1);box.append(fresh)
-;(cur().threads||[]).forEach((v,i)=>{let b=el('button','',v.log[0]?.content||v.draft||'Conversa');b.onclick=()=>switchThread(i);box.append(b)})
+drawChats()
 $('.chips').hidden=false;let a=cur();$('nav').replaceChildren();data.list.forEach((v,i)=>{let n=el('button',i===data.id?'selected':''),s=el('span');s.append(el('b','',v.name),el('small','',v.tone));n.append(bot(v.color),s);n.onclick=()=>{if(i===data.id){drawer(false);return}leaveChat();data.id=i;save();drawer(false);render()};$('nav').append(n)})
 $('#title').textContent=a.name;$('#type').textContent=a.tone;$('#icon').replaceChildren(bot(a.color));$('#portrait').replaceChildren(bot(a.color));$('h1').textContent=a.name;$('#hero p').textContent=a.tone+' • IA personalizada';$('#draft').placeholder='Pergunte a '+a.name+'…';$('#draft').value=a.draft||'';$('#draft').style.height='43px';$('#chat').replaceChildren();if(!a.log.length&&a.hello&&a.name!=='CaipirIA')message('assistant',a.hello);let start=Math.max(0,a.log.length-50)
 if(start){let older=el('button','','Mostrar mensagens anteriores');older.onclick=()=>{let pane=$('section'),before=pane.scrollHeight,fragment=document.createDocumentFragment(),next=Math.max(0,start-50);for(let m of a.log.slice(next,start))render12(m,fragment);older.after(fragment);start=next;if(!start)older.remove();pane.scrollTop+=pane.scrollHeight-before};$('#chat').append(older)}
 a.log.slice(start).forEach(m=>render12(m));$('.chips').replaceChildren();if(!a.log.length)for(let t of ['Me indica um anime','Vamos criar um RPG','O que tu sabe fazer?']){let b=el('button','',t);b.onclick=()=>{$('#draft').value=t;$('#composer').requestSubmit()};$('.chips').append(b)}$('section').scrollTop=0;if(a.log.length){let actions=el('div');actions.id='actions';let again=el('button','','↻ Tentar de novo'),more=el('button','','Continuar →');again.onclick=()=>{draft.value=a.log.at(-2).content;draft.oninput();draft.focus();statusNode.textContent='Edite ou envie a pergunta de novo.'};more.onclick=()=>{if(draft.value.trim())return draft.focus();draft.value='Continue';$('#composer').requestSubmit()};actions.append(again);actions.append(more);$('#chat').append(actions);bottom()}}
-function edit(){if(!busy)pending=null;drawer(false);let v=cur();$('#editor h2').textContent='Configurações';for(let k of ['tone','prompt','memory'])$('#'+k).value=v[k]||'';$('#editor').showModal()}
+function edit(){if(!busy)pending=null;drawer(false);let v=cur();$('#editor h2').textContent='Configurações';for(let k of ['tone','prompt','memory'])$('#'+k).value=v[k]||'';$('#editor').showModal();$('#editor').scrollTop=0}
 $('#edit').onclick=edit;$('#cancel').onclick=()=>$('#editor').close();
-$('#settings').onsubmit=e=>{e.preventDefault();let v={name:'CaipirIA',hello:''};for(let k of ['tone','prompt','memory'])v[k]=$('#'+k).value.trim();if(!v.prompt)return;Object.assign(cur(),v);$('#editor').close();save();render()}
+$('#settings').onsubmit=e=>{e.preventDefault();let v={name:'CaipirIA',hello:''};for(let k of ['tone','prompt','memory'])v[k]=$('#'+k).value.trim();if(!v.prompt){alert('Preencha as instruções da IA.');return;}Object.assign(cur(),v);$('#editor').close();save();render()}
 
 const draft=$('#draft'),statusNode=$('#status'),dialog=$('#help')
 let job=null,authVersion=0,connected=false,loading=false
@@ -452,6 +471,7 @@ async function localEngine(current){
  return await loadingEngine;
 }
 function state(){
+$('#accountSettings').hidden=mode==='free';
 if(mode==='free'){$('#accountStatus').textContent=cloudReady25?'Free automático · modelos gratuitos disponíveis com autorização em Conta.':'Free · modelo local. Entre para verificar a nuvem.';$('#onlineBar').textContent=engine?'Modo gratuito pronto':'Modo gratuito · informações';$('#onlineBar').className=engine?'live':'';return;}
 
 if(!validSite()){
@@ -1054,7 +1074,7 @@ $('#clearMemory').onclick=()=>{if(confirm('Apagar a memória deste perfil?')){cu
 #editor{position:fixed;inset:0;margin:auto;width:100%;height:100vh;height:100dvh;max-width:620px;max-height:100vh;max-height:100dvh;border:0;border-radius:0;padding:20px;background:var(--settings-bg,#101010);color:inherit;overflow:auto}#editor h2{text-align:center;margin:0 0 24px}#editor .desc{display:none}#editor details{background:#303030;border:1px solid #444;border-radius:18px;padding:18px;margin:10px 0!important}#editor summary{list-style:none;display:flex;justify-content:space-between;gap:12px}#editor summary:after{content:'›';color:#aaa}#editor details[open] summary:after{content:'⌄'}#editor details[open] summary{margin-bottom:16px}#settingsSearch{width:100%;margin-bottom:16px;border-radius:24px;padding:14px}#chatOptions{font-size:28px;margin-left:8px}#conversationMenu{position:fixed;top:12px;right:12px;left:auto;bottom:auto;margin:0;width:min(340px,90vw);border-radius:24px;padding:16px;background:#303030;color:white}#conversationMenu button{display:block;width:100%;text-align:left;padding:14px;font-size:16px}#conversationMenu button:disabled{opacity:.45}#conversationMenu .danger{color:#ff8585}.light #editor{--settings-bg:#fff}.light #editor details{background:#eee;border-color:#ccc}.light #conversationMenu{background:#eee;color:#111}
 </style><dialog id="conversationMenu"><div id="conversationTitle"></div><button data-act="new">✎　Novo chat</button><button data-act="share">↗　Compartilhar</button><button data-act="pin">♧　Fixar</button><button data-act="search">⌕　Buscar no chat</button><button data-act="archive">▣　Arquivar</button><button data-act="delete" class="danger">⌫　Excluir</button><button id='projectAssign'>▣　Adicionar ao projeto</button><button id='projectBrowse'>▣　Meus projetos</button><form method="dialog"><button>Fechar</button></form></dialog>
 <script>
-(()=>{const form=$('#settings'), ds=[...form.querySelectorAll('details')];const names=['ⓘ　Sobre a CaipirIA','♙　Conta e planos','⚙　Geral','◇　Uso e limites','✦　Personalizar a CaipirIA'];ds.forEach((d,i)=>{d.open=false;d.querySelector('summary').textContent=names[i]});let search=el('input');search.id='settingsSearch';search.placeholder='Pesquisar configurações';search.type='search';form.querySelector('h2').after(search);function group(title,content){let d=el('details'),sum=el('summary','',title);d.append(sum,content);form.insertBefore(d,form.querySelector('.row'));return d}function para(t){return el('p','',t)}function btn(t,fn){let b=el('button','',t);b.type='button';b.onclick=fn;return b}group('Backup',btn('Transferir conversas',()=>{
+(()=>{const form=$('#settings'), ds=[...form.querySelectorAll('details')];const names=['Sobre a CaipirIA','Conta e planos','Aparência','Uso e limites','Personalização e memória'];ds.forEach((d,i)=>{d.open=false;d.querySelector('summary').textContent=names[i]});let search=el('input');search.id='settingsSearch';search.placeholder='Pesquisar configurações';search.type='search';form.querySelector('h2').after(search);function group(title,content){let d=el('details'),sum=el('summary','',title);d.append(sum,content);form.insertBefore(d,form.querySelector('.row'));return d}function para(t){return el('p','',t)}function btn(t,fn){let b=el('button','',t);b.type='button';b.onclick=fn;return b}group('Backup',btn('Transferir conversas',()=>{
  if(busy)return alert('Espere a resposta terminar.')
  $('#editor').close()
  const d=document.createElement('dialog'),backup=$('#backup'),placeholder=document.createComment('backup')
@@ -1063,22 +1083,31 @@ $('#clearMemory').onclick=()=>{if(confirm('Apagar a memória deste perfil?')){cu
  d.onclose=()=>{placeholder.replaceWith(backup);d.remove()}
  document.body.append(d);d.showModal()
 }))
-group('♬　Voz',btn('Abrir conversa por voz',()=>{$('#editor').close();$('#voiceStart').click()}));group('♧　Notificações',para('Notificações push ainda não estão disponíveis.'));group('♙　Segurança e login',para('O acesso à sua conta Caipir-IA é feito por e-mail. A conexão Puter é independente.'));group('◇　Segurança e bem-estar',para('Evite compartilhar dados pessoais e confira informações importantes com fontes confiáveis.'));group('⌘　Programação',para('Você pode pedir ajuda com código no chat. Não há ambiente de execução integrado.'));group('▣　Armazenamento',btn('Consultar armazenamento local',async()=>{let x=await navigator.storage?.estimate?.();alert(x?'Uso aproximado do site: '+Math.round(x.usage/1024)+' KB':'Estimativa indisponível')}));group('◇　Central de privacidade',para('Conversas são armazenadas neste navegador. No Plus, mensagens e contexto são enviados ao provedor.'));group('▤　Histórico e dados',btn('Exportar ou importar backup privado',()=>{$('#editor').close();$('#help').showModal();$('#backup').open=true}));search.oninput=()=>{for(let d of form.querySelectorAll('details'))d.hidden=!d.textContent.toLowerCase().includes(search.value.toLowerCase())};
-const menu=$('#conversationMenu');$('#chatOptions').onclick=()=>{$('#conversationTitle').textContent=cur().log[0]?.content?.slice(0,80)||'Conversa atual';menu.showModal()};const originalRender=render;render=function(){originalRender();let box=$('#historyList');let a=cur();for(let i=0;i<(a.threads||[]).length;i++){let t=a.threads[i],b=box.children[i+2];if(b&&t.archived)b.hidden=true;if(b&&t.pinned)b.textContent='📌 '+b.textContent;if(b&&t.project)b.textContent='['+t.project+'] '+b.textContent}};
-menu.addEventListener('click',async e=>{let act=e.target.dataset.act;if(!act)return;menu.close();if(busy)return alert('Aguarde a resposta terminar.');let a=cur();if(act==='new')switchThread(-1);if(act==='share'){let text=a.log.map(m=>(m.role==='user'?'Você':'CaipirIA')+': '+m.content).join('\n\n');if(!text)return;if(!confirm('Compartilhar o conteúdo desta conversa?'))return;try{if(navigator.share)await navigator.share({title:'CaipirIA',text});else await navigator.clipboard.writeText(text)}catch{}}if(act==='search'){let q=prompt('Buscar nesta conversa');if(q){let hits=[...document.querySelectorAll('#chat .bubble')].filter(b=>b.textContent.toLowerCase().includes(q.toLowerCase()));if(hits.length){hits[0].scrollIntoView({block:'center'});hits[0].animate([{background:'#777'},{background:'transparent'}],1800)}else alert('Nenhuma ocorrência nas mensagens exibidas.')}}if(act==='delete'&&confirm('Excluir esta conversa deste aparelho?')){a.log=[];a.draft='';a.project='';save();render()}if(act==='pin'||act==='archive'){if(!a.log.length)return;let t={log:a.log,draft:a.draft,project:a.project,pinned:act==='pin',archived:act==='archive'};((a.threads||(a.threads=[]))).unshift(t);a.log=[];a.draft='';a.project='';save();render()}});group('▣　Conversas arquivadas',btn('Ver conversas arquivadas',()=>{let a=cur(),ts=a.threads||[];let d=el('dialog');d.append(el('h3','','Arquivadas'));ts.forEach((t,i)=>{if(t.archived)d.append(btn(t.log[0]?.content||'Conversa',()=>{t.archived=false;save();d.close();d.remove();$('#editor').close();switchThread(i)}))});d.append(btn('Fechar',()=>{d.close();d.remove()}));document.body.append(d);d.showModal()}));})();
+ds[1].querySelector('summary').after(btn('Minha conta e login',()=>{$('#editor').close();$('#account12').click()}));
+ds[1].append(ds[3].querySelector('p'));ds[3].remove()
+ds[4].append($('#clearMemory'))
+group('Armazenamento',btn('Consultar armazenamento local',async()=>{let x=await navigator.storage?.estimate?.();alert(x?'Uso aproximado do site: '+Math.round(x.usage/1024)+' KB':'Estimativa indisponível')}));const menu=$('#conversationMenu');
+$('#chatOptions').onclick=()=>{
+ const a=cur()
+ $('#conversationTitle').textContent=a.log[0]?.content?.slice(0,80)||'Conversa atual'
+ menu.querySelector('[data-act=pin]').textContent=a.pinned?'Desafixar':'Fixar'
+ for(const b of menu.querySelectorAll('button'))b.disabled=!a.log.length&&!b.closest('form')&&!['new'].includes(b.dataset.act)&&!['projectBrowse','allChats'].includes(b.id)
+ menu.showModal();menu.scrollTop=0
+};
+menu.addEventListener('click',async e=>{let act=e.target.dataset.act;if(!act)return;menu.close();if(busy)return alert('Aguarde a resposta terminar.');let a=cur();if(act==='new')switchThread(-1);if(act==='share'){let text=a.log.map(m=>(m.role==='user'?'Você':'CaipirIA')+': '+m.content).join('\n\n');if(!text)return;if(!confirm('Compartilhar o conteúdo desta conversa?'))return;try{if(navigator.share)await navigator.share({title:'CaipirIA',text});else{await navigator.clipboard.writeText(text);alert('Conversa copiada.')}}catch(err){if(err.name!=='AbortError')alert('Não foi possível compartilhar. Use a opção de exportar TXT.')}}if(act==='search'){let q=prompt('Buscar nesta conversa');if(q){let hits=[...document.querySelectorAll('#chat .bubble')].filter(b=>foldMenu(b.textContent).includes(foldMenu(q)));if(hits.length){hits[0].scrollIntoView({block:'center'});hits[0].animate([{background:'#777'},{background:'transparent'}],1800)}else alert('Nenhuma ocorrência nas mensagens exibidas.')}}if(act==='delete'&&confirm('Excluir esta conversa deste aparelho?')){a.log=[];a.draft='';a.project='';a.pinned=false;save();render()}if(act==='pin'){a.pinned=!a.pinned;save();drawChats();return}if(act==='archive'){if(!a.log.length)return;let t={log:a.log,draft:draft.value,project:a.project,pinned:false,archived:true};((a.threads||(a.threads=[]))).unshift(t);a.log=[];a.draft='';a.project='';a.pinned=false;save();render()}});group('Conversas arquivadas',btn('Ver conversas arquivadas',()=>{let a=cur(),ts=a.threads||[];let d=el('dialog');d.append(el('h3','','Arquivadas'));if(!ts.some(t=>t.archived))d.append(para('Nenhuma conversa arquivada.'));ts.forEach((t,i)=>{if(t.archived)d.append(btn(t.log[0]?.content||'Conversa',()=>{t.archived=false;save();d.close();d.remove();$('#editor').close();switchThread(i)}))});d.append(btn('Fechar',()=>{d.close();d.remove()}));document.body.append(d);d.showModal()}));})();
 </script><style>#attachLocal{font-size:25px;padding:6px}#projectBadge{font-size:12px;color:#aaa;padding:4px 12px}#localTools label{margin-top:12px}</style><script>
 function applyVoicePrefs(u){u.rate=1.10;u.pitch=1.0;const name=localStorage.getItem('caipiria-voice');const voices=speechSynthesis.getVoices();const pt=voices.filter(v=>/^pt[-_]BR/i.test(v.lang));const score=v=> (/natural|neural|premium|enhanced/i.test(v.name)?12:0)+(/female|feminina|luciana|francisca|maria|helena|google português/i.test(v.name)?8:0)+(!v.localService?2:0);const v=pt.find(v=>v.name===name)||pt.sort((a,b)=>score(b)-score(a))[0];if(v)u.voice=v;}
 (()=>{
 const make=(label,fn)=>{const b=el('button','',label);b.type='button';b.onclick=fn;return b};
 const form=$('#settings'), group=el('details');group.id='localTools';group.append(el('summary','','Recursos locais e voz'));form.insertBefore(group,form.querySelector('.row'));
-let neural=el('input');neural.type='checkbox';neural.checked=localStorage.getItem('caipiria-neural')!=='false';neural.onchange=()=>localStorage.setItem('caipiria-neural',String(neural.checked));group.append(el('label','','Voz neural Thalita (requer configuração do fundador)'),neural);
+let neural=el('input');neural.type='checkbox';neural.checked=localStorage.getItem('caipiria-neural')!=='false';neural.onchange=()=>localStorage.setItem('caipiria-neural',String(neural.checked));neural.id='neuralChoice';const lab=el('label','','Voz neural Thalita (conta fundadora)');lab.htmlFor=neural.id;group.append(lab,neural);
 let voices=el('select');function refreshVoices(){voices.replaceChildren(new Option('Voz padrão',''));for(const v of window.speechSynthesis?.getVoices()||[])voices.append(new Option(v.name+' ('+v.lang+')',v.name));voices.value=localStorage.getItem('caipiria-voice')||'';}refreshVoices();window.speechSynthesis?.addEventListener('voiceschanged',refreshVoices);voices.onchange=()=>localStorage.setItem('caipiria-voice',voices.value);group.append(el('label','','Voz do aparelho'),voices,make('Testar voz',()=>playTextVoice('Oi, tudo bem? Me conta, o que você quer fazer hoje?')));
 
-const neuralStatus=el('p','','Teste a voz selecionada sem microfone.');neuralStatus.id='neuralStatus';neuralStatus.setAttribute('role','status');group.append(neuralStatus);
+const neuralStatus=el('p','','Teste a voz selecionada sem microfone.');neuralStatus.id='neuralStatus';neuralStatus.setAttribute('role','status');group.append(neuralStatus,make('Iniciar conversa por voz',()=>{$('#editor').close();$('#voiceStart').click()}));
 const file=el('input');file.type='file';file.accept='.txt,.md,.csv,.json,.log,.html,.js,.css,.xml';file.hidden=true;document.body.append(file);$('#composer').prepend(make('＋',()=>{if(!busy)file.click()}));$('#composer').firstChild.id='attachLocal';$('#attachLocal').ariaLabel='Anexar arquivo de texto';file.onchange=async()=>{let f=file.files[0];file.value='';if(!f||busy)return;if(f.size>1000000)return alert('Arquivo muito grande. Escolha até 1 MB.');try{let text=await f.text();let prefix='Analise o arquivo '+f.name+':\n';let max=2400-prefix.length;draft.value=prefix+text.slice(0,max);draft.oninput();draft.focus();statusNode.textContent=text.length>max?'Trecho anexado. O restante não foi incluído.':'Arquivo anexado. Revise e envie.'}catch{alert('Não foi possível ler o arquivo.')}};
-const menu=$('#conversationMenu');$('#projectAssign').onclick=()=>{menu.close();if(busy)return;let name=prompt('Nome do projeto (vazio para remover)',cur().project||'');if(name===null)return;cur().project=name.trim().slice(0,60);save();render()};
-function browse(){if(busy)return;let d=el('dialog');d.append(el('h2','','Projetos locais'));let a=cur(),ts=a.threads||[];let names=[...new Set([a.project,...ts.map(t=>t.project)].filter(Boolean))];if(!names.length)d.append(el('p','','Adicione uma conversa a um projeto pelo menu do chat.'));for(let name of names){d.append(el('h3','',name));if(a.project===name)d.append(make('Conversa atual',()=>d.close()));ts.forEach((t,i)=>{if(t.project===name)d.append(make(t.log[0]?.content?.slice(0,70)||'Conversa',()=>{d.close();switchThread(i)}))})}d.append(make('Fechar',()=>d.close()));d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
-$('#projectBrowse').onclick=()=>{menu.close();browse()};let pb=make('Projetos',()=>{drawer(false);browse()});$('#historyList').before(pb);
+const menu=$('#conversationMenu');$('#projectAssign').onclick=()=>{menu.close();if(busy)return alert('Aguarde a resposta terminar.');let name=prompt('Nome do projeto (vazio para remover)',cur().project||'');if(name===null)return;cur().project=name.trim().slice(0,60);save();render()};
+function browse(){if(busy)return alert('Aguarde a resposta terminar.');let d=el('dialog');d.append(el('h2','','Projetos locais'));let a=cur(),ts=a.threads||[];let names=[...new Set([a.project,...ts.map(t=>t.project)].filter(Boolean))];if(!names.length)d.append(el('p','','Adicione uma conversa a um projeto pelo menu do chat.'));for(let name of names){d.append(el('h3','',name));if(a.project===name)d.append(make('Conversa atual',()=>d.close()));ts.forEach((t,i)=>{if(t.project===name)d.append(make(t.log[0]?.content?.slice(0,70)||'Conversa',()=>{d.close();switchThread(i)}))})}d.append(make('Fechar',()=>d.close()));d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+$('#projectBrowse').onclick=()=>{menu.close();browse()};let pb=make('Projetos',()=>{drawer(false);browse()});$('#quickChats').append(pb);
 const badge=el('div');badge.id='projectBadge';$('header').after(badge);const oldRender=render;render=function(){oldRender();badge.textContent=cur().project?'Projeto: '+cur().project:'';badge.hidden=!cur().project};
 const oldMessage=message;message=function(role,txt,parent){let b=oldMessage(role,txt,parent);if(role==='user'&&txt){let timer,origin;const show=()=>{clearTimeout(timer);if(busy)return;let a=cur(),i=a.log.findLastIndex(m=>m.role==='user'&&m.content===txt);if(i<0)return;let d=$('#messageMenu'),list=$('#messageMenuItems');list.replaceChildren(make('Editar e reenviar',()=>{d.close();if(!confirm('Editar esta mensagem removerá as respostas e mensagens posteriores desta conversa. Continuar?'))return;a.log=a.log.slice(0,i);a.draft=txt;save();render();draft.focus()}),make('Copiar',async()=>{d.close();try{await navigator.clipboard.writeText(txt)}catch{alert('Não foi possível copiar.')}}));if(!d.open)d.showModal()};b.tabIndex=0;b.oncontextmenu=e=>{e.preventDefault();show()};b.onpointerdown=e=>{origin=[e.clientX,e.clientY];timer=setTimeout(show,550)};b.onpointermove=e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>12)clearTimeout(timer)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>clearTimeout(timer);b.onkeydown=e=>{if(e.key==='Enter'||e.key==='ContextMenu'){e.preventDefault();show()}}}return b};render();
 })();</script><style>.bubble{font-size:var(--chat-font,16px)!important}@media print{body>*{display:none!important}body>dialog.printChat{display:block!important;position:static;width:100%;max-width:none;max-height:none;color:black;background:white;border:0} .printChat button{display:none!important}.printChat pre{white-space:pre-wrap}body{overflow:visible;height:auto}}</style><script>(()=>{
@@ -1092,10 +1121,22 @@ let g=group('Acessibilidade e idioma');let size=el('select');for(let n of [14,16
 let lang=el('select');for(let [v,t] of [['pt-BR','Português'],['en-US','English'],['es-ES','Español']])lang.append(new Option(t,v));lang.value=localStorage.getItem('caipiria-language')||'pt-BR';lang.onchange=()=>localStorage.setItem('caipiria-language',lang.value);g.append(el('label','','Idioma preferido das respostas'),lang);
 let modes=group('Modos de assistência');let select=el('select');for(let t of ['Geral','Estudante','Programador','Gamer','Professor','Criativo','Pesquisa','Tradução'])select.append(new Option(t,t));select.value=localStorage.getItem('caipiria-assistant-mode')||'Geral';select.onchange=()=>localStorage.setItem('caipiria-assistant-mode',select.value);modes.append(select,el('p','','Pesquisa online automática em perguntas de informação, sem salvar os trechos na memória.'));
 const oldBuild=buildMessages;buildMessages=function(a,t){let r=oldBuild(a,t);r.messages[0].content='Idioma preferido: '+lang.value+'. Modo: '+select.value+'. '+(select.value==='Pesquisa'?'Use as fontes fornecidas quando disponíveis. ':'')+r.messages[0].content;return r};
-function action(t,f){menu.insertBefore(btn(t,()=>{menu.close();if(!busy)f()}),menu.querySelector('form'))}
+function action(t,f){menu.insertBefore(btn(t,()=>{menu.close();if(!busy)f();else alert('Aguarde o fim da resposta.')}),menu.querySelector('form'))}
 action('Exportar conversa TXT',()=>download('CaipirIA-conversa.txt',text()));action('Imprimir / salvar PDF',()=>{let d=panel('Conversa para impressão');d.classList.add('printChat');d.append(el('pre','',text()),btn('Imprimir',()=>window.print()))});
 action('Duplicar conversa',()=>{let a=cur();if(!a.log.length)return;((a.threads||(a.threads=[]))).unshift({log:JSON.parse(JSON.stringify(a.log)),draft:'',project:a.project||''});save();render()});
-action('Pesquisar histórico completo',()=>{let d=panel('Pesquisar conversas'),q=el('input'),out=el('div');q.placeholder='Pesquisar mensagens';d.append(q,out);q.oninput=()=>{out.replaceChildren();if(!q.value.trim())return;[cur(),...(cur().threads||[])].forEach((t,i)=>{if(t.log.some(m=>m.content.toLowerCase().includes(q.value.toLowerCase())))out.append(btn(t.log[0]?.content.slice(0,80)||'Conversa',()=>{d.close();if(i)switchThread(i-1);else drawer(false)}))})}});
+action('Pesquisar histórico completo',()=>{
+ const d=panel('Pesquisar conversas'),q=el('input'),out=el('div')
+ q.type='search';q.placeholder='Pesquisar mensagens';d.append(q,out);q.focus()
+ q.oninput=()=>{
+  out.replaceChildren();const term=foldMenu(q.value);if(!term)return
+  const a=cur()
+  ;[a,...(a.threads||[])].forEach((t,i)=>{
+   const hit=t.log.find(m=>foldMenu(m.content).includes(term))
+   if(hit)out.append(btn((t.archived?'Arquivada · ':'')+hit.content.slice(0,85),()=>{d.close();if(i)switchThread(i-1);else drawer(false)}))
+  })
+  if(!out.childElementCount)out.append(el('p','','Nenhuma conversa encontrada.'))
+ }
+})
 let tasks=group('Tarefas locais');tasks.append(btn('Abrir tarefas',()=>{ $('#editor').close();let d=panel('Minhas tarefas'),input=el('input'),date=el('input'),out=el('div');date.type='date';input.placeholder='Nova tarefa';let list=JSON.parse(localStorage.getItem('caipiria-tasks')||'[]');function draw(){out.replaceChildren();list.forEach((t,i)=>{let row=el('div');row.append(el('p','',(t.done?'✓ ':'')+t.name+(t.date?' — '+t.date:'')),btn(t.done?'Reabrir':'Concluir',()=>{t.done=!t.done;persist()}),btn('Excluir',()=>{list.splice(i,1);persist()}));out.append(row)})}function persist(){localStorage.setItem('caipiria-tasks',JSON.stringify(list));draw()}d.append(input,date,btn('Adicionar',()=>{if(input.value.trim()){list.push({name:input.value.trim(),date:date.value,done:false});input.value='';persist()}}),out);draw()}));
 let usage=group('Estatísticas neste aparelho');usage.append(btn('Ver utilização local',()=>{let a=cur(),all=[a,...(a.threads||[])];alert('Conversas locais: '+all.filter(t=>t.log.length).length+'\nMensagens: '+all.reduce((n,t)=>n+t.log.length,0)+'\nNão são estatísticas globais.')}));
 let tools=group('Ferramentas de arquivos');tools.append(btn('Ler PDF (texto)',()=>{let f=el('input');f.type='file';f.accept='.pdf';f.onchange=async()=>{try{let file=f.files[0];if(!file||file.size>10000000)throw Error('Escolha PDF de até 10 MB');let lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';let doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(doc.numPages,20)&&t.length<2200;i++){let p=await doc.getPage(i);t+=(await p.getTextContent()).items.map(x=>x.str).join(' ')+'\n'}if(!t.trim())throw Error('PDF sem texto selecionável');$('#editor').close();draft.value=('Analise o trecho do PDF:\n'+t).slice(0,2400);draft.oninput();statusNode.textContent='Trecho extraído, limitado a 20 páginas e 2400 caracteres. Revise antes de enviar.'}catch(e){alert('Não foi possível ler: '+e.message)}};f.click()}));
@@ -1114,6 +1155,52 @@ diag.append(btn('Testar conexão e compatibilidade',async()=>{
 let help=group('Ajuda e privacidade');help.append(el('p','','Termos de pesquisa são enviados ao servidor e a fontes de pesquisa, inclusive no Free. A busca gratuita usa Wikipédia, Wikidata e notícias; quando configurada, a busca ampliada via SerpApi é reservada à conta do fundador para proteger a cota. As consultas públicas podem ter cobertura limitada. Free pode enviar conteúdo à Cloudflare com autorização. O modelo local depende de WebGPU. Plus é opcional e pode custar. Dados locais não são criptografados pelo aplicativo. Não compartilhe informações sensíveis. As tarefas não enviam alertas em segundo plano.'),btn('Baixar relatório de diagnóstico',()=>download('diagnostico.txt','CaipirIA 1.5 Thalita Voice\nWebGPU: '+!!navigator.gpu+'\nOnline: '+navigator.onLine+'\nVoz: '+!!window.speechSynthesis)));
 
 const oldFormat=formatAnswer;formatAnswer=function(node,txt){oldFormat(node,txt);for(let pre of node.querySelectorAll('pre')){let code=pre.textContent;pre.before(btn('Copiar código',async()=>{try{await navigator.clipboard.writeText(code)}catch{alert('Não foi possível copiar')}}),btn('Baixar código',()=>download('codigo.txt',code)))}};
+const prefs=$('#settingsSearch'),groups=[...form.querySelectorAll('details')]
+const byTitle=title=>groups.find(d=>d.querySelector('summary')?.textContent===title)
+const merge=(target,source)=>{
+ const dest=byTitle(target),src=byTitle(source)
+ src.querySelector('summary').remove();dest.append(...src.childNodes);src.remove()
+}
+merge('Aparência','Acessibilidade e idioma')
+merge('Personalização e memória','Modos de assistência')
+merge('Armazenamento','Estatísticas neste aparelho')
+merge('Ajuda e privacidade','Sobre a CaipirIA')
+const rows=[]
+for(const [title,caption] of [
+ ['Conta e planos','Conta e planos'],['Aparência','Tema, texto e idioma'],['Recursos locais e voz','Voz e áudio'],
+ ['Personalização e memória','Personalização e memória'],['Conversas arquivadas'],['Backup','Backup de conversas'],['Armazenamento','Armazenamento e uso'],
+ ['Tarefas locais'],['Ferramentas de arquivos'],['Diagnóstico da IA'],['Ajuda e privacidade','Sobre, ajuda e privacidade']
+]){
+ const d=byTitle(title)
+ if(!d)continue
+ d.querySelector('summary').textContent=caption||title
+ rows.push(d);form.insertBefore(d,form.querySelector('.row'))
+}
+const empty=el('p','','Nenhum ajuste encontrado.');empty.hidden=true;prefs.after(empty)
+prefs.oninput=()=>{
+ const q=foldMenu(prefs.value)
+ for(const d of rows)d.hidden=!foldMenu(d.textContent+' '+[...d.querySelectorAll('option,button,label,summary')].map(x=>x.textContent).join(' ')).includes(q)
+ empty.hidden=rows.some(d=>!d.hidden)
+}
+prefs.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const d=rows.find(d=>!d.hidden);if(d){d.open=true;d.querySelector('summary').focus()}}}
+$('#editor').addEventListener('close',()=>{prefs.value='';prefs.oninput();for(const d of rows)d.open=false})
+$('#prompt').oninvalid=()=>{prefs.value='';prefs.oninput();$('#prompt').closest('details').open=true}
+$('#cancel').textContent='Fechar'
+$('#settings .desc').textContent='Use Salvar para o estilo, as instruções e a memória. Os demais ajustes são automáticos.'
+const buttons=[...menu.querySelectorAll(':scope > button')]
+const [fresh,share,pin,find,archive,del,assign,projects,txt,print,copy,all]=buttons
+all.id='allChats'
+const close=menu.querySelector('form');close.querySelector('button').textContent='Fechar'
+for(const [b,label] of [[fresh,'Nova conversa'],[find,'Buscar no chat'],[share,'Compartilhar'],[archive,'Arquivar'],[del,'Excluir conversa'],[assign,'Mover para projeto'],[projects,'Meus projetos'],[txt,'Exportar TXT'],[print,'Imprimir ou PDF'],[copy,'Duplicar'],[all,'Buscar em todos']]){
+ b.textContent=label
+}
+for(const [title,items] of [['Conversa',[fresh,find,pin,copy]],['Organizar',[assign,projects,archive,all]],['Compartilhar e exportar',[share,txt,print]]]){
+ const section=el('div','chatGroup');section.append(el('strong','',title),...items)
+ menu.insertBefore(section,close)
+}
+menu.insertBefore(del,close)
+menu.addEventListener('click',e=>{if(e.target===menu){const r=menu.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)menu.close()}})
+
 let down=btn('↓ Última mensagem',bottom);$('footer').prepend(down);down.hidden=true;$('section').addEventListener('scroll',()=>{let s=$('section');down.hidden=s.scrollHeight-s.scrollTop-s.clientHeight<150});render();
 })();
 </script></html>
@@ -1164,4 +1251,59 @@ html:not(.light) body{background:#212121;--lime:#ececec;--line:#424242}html:not(
 (()=>{const bar=document.createElement('div');bar.id='evolutionBar';const label=document.createElement('label');label.htmlFor='evolutionMode';label.textContent='Modelo gratuito';const sel=document.createElement('select');sel.id='evolutionMode';for(const [v,t] of [['auto','Automático'],['chat','Conversação'],['think','Raciocínio'],['code','Programação']])sel.add(new Option(t,v));sel.value=localStorage.getItem('caipiria-evolution-mode')||'auto';sel.onchange=()=>localStorage.setItem('caipiria-evolution-mode',sel.value);bar.append(label,sel);document.querySelector('#composer').before(bar)})();
 </script>
 
-<style>#voiceDialog{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:24px;overflow:auto;background:#171717;color:#eee}#voiceDialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#voiceDialog #voiceOrb{flex:none;width:min(40vw,180px);height:min(40vw,180px);margin:12px;animation:none}#voiceDialog[data-phase=listen] #voiceOrb,#voiceDialog[data-phase=speak] #voiceOrb{animation:voicePulse 1.5s ease-in-out infinite}#voiceDialog #voiceText{max-height:23dvh;overflow:auto;width:min(100%,600px);font-size:16px}#voiceDialog button{width:min(100%,320px)}@media(prefers-reduced-motion:reduce){#voiceDialog #voiceOrb{animation:none!important}}</style>
+<style>#voiceDialog{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:24px;overflow:auto;background:#171717;color:#eee}#voiceDialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#voiceDialog #voiceOrb{flex:none;width:min(40vw,180px);height:min(40vw,180px);margin:12px;animation:none}#voiceDialog[data-phase=listen] #voiceOrb,#voiceDialog[data-phase=speak] #voiceOrb{animation:voicePulse 1.5s ease-in-out infinite}#voiceDialog #voiceText{max-height:23dvh;overflow:auto;width:min(100%,600px);font-size:16px}#voiceDialog button{width:min(100%,320px)}@media(prefers-reduced-motion:reduce){#voiceDialog #voiceOrb{animation:none!important}}</style><style>
+:root{--sheet:#17181c;--tile:#24262c;--edge:#ffffff18;--ink:#f5f5fa;--soft:#adafbd;--accent:#c4bcff;--tint:#38344f}
+:root.light{--sheet:#fff;--tile:#f3f4f8;--edge:#15172c23;--ink:#20212c;--soft:#565a69;--accent:#5345ae;--tint:#edeaff}
+body.gold12{--accent:#ffdb8e;--tint:#443727}
+.light body.gold12{--accent:#805000;--tint:#fff2cf}
+body aside,#editor,#conversationMenu{background:var(--sheet);color:var(--ink);overscroll-behavior:contain}
+body aside{width:min(335px,88vw);padding:18px 16px;gap:12px}
+body aside .brand{margin:0 2px 6px;color:var(--ink)}
+#quickChats{display:flex;gap:8px}
+#quickChats button,#settings details button,#conversationMenu button,aside #edit{background:var(--tile);color:var(--ink);border:1px solid var(--edge);border-radius:13px;font-size:14px;min-height:44px;padding:10px 12px}
+#quickChats button{flex:auto}
+#quickChats #startChat,#historyList button.selected{background:var(--tint);color:var(--accent)}
+body aside h4{margin:6px 4px 0;color:var(--soft);font-size:11px}
+#findChat,#settingsSearch{background:var(--tile);border:1px solid var(--edge);border-radius:14px;color:var(--ink);width:100%;padding:13px 15px;font-size:16px}
+#historyList button{color:var(--ink);border-radius:13px;min-height:48px;margin-bottom:4px;padding:12px}
+#historyList button>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#historyList button small{color:var(--accent);margin-top:5px;font-size:12px}
+aside #edit{width:100%;text-align:left;font-weight:600}
+#editor{padding:0;background:var(--sheet);color:var(--ink)}
+#editor #settings{padding:20px 16px 0}
+#editor h2{text-align:left;font-size:23px;margin:2px 0 18px}
+#editor .desc{display:block;margin:0 0 14px;color:var(--soft);line-height:1.45}
+#editor #settings details{padding:0 15px;margin:7px 0!important;border:1px solid var(--edge);background:var(--tile);border-radius:14px;color:var(--ink)}
+#editor #settings details[hidden]{display:none!important}
+#editor #settings details[open]{padding-bottom:15px}
+#editor #settings summary{padding:16px;margin:0 -15px;align-items:center;font-size:15px;color:var(--ink)}
+#editor #settings summary:after{color:var(--accent);font-size:19px;line-height:1}
+#editor #settings details[open] summary{color:var(--accent)}
+#settings details button{background:var(--sheet);width:100%;margin:5px 0}
+#settings details :is(label,p,small){color:var(--ink);line-height:1.45}
+#settings details :is(select,textarea,input:not([type=checkbox])){width:100%;max-width:100%;background:var(--sheet);color:var(--ink);font-size:16px}
+#settings details input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+#settings #clearMemory,#conversationMenu .danger{color:#ff9393}
+.light #settings #clearMemory,.light #conversationMenu .danger{color:#a62626}
+#settings>.row{background:var(--sheet);border-top:1px solid var(--edge);margin-top:14px;padding:12px 0 max(12px,env(safe-area-inset-bottom));z-index:1}
+#settings>.row button{flex:1;min-height:44px;border-radius:13px}
+#settings #cancel{color:var(--ink);background:var(--tile)}
+#conversationMenu{inset:auto 0 0;margin:0 auto;max-height:90dvh;width:min(100%,500px);max-width:100%;border:1px solid var(--edge);border-radius:24px 24px 0 0;padding:18px 16px max(14px,env(safe-area-inset-bottom));background:var(--sheet);color:var(--ink);overflow:auto}
+#conversationTitle{font-size:18px;font-weight:650;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#conversationMenu .chatGroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0}
+.chatGroup strong{grid-column:1/-1;font-size:12px;color:var(--soft);margin:0 3px 3px}
+#conversationMenu button{line-height:1.2;text-align:center;padding:9px 5px}
+#conversationMenu form{margin:8px 0 0}
+#conversationMenu form button{background:var(--tint);color:var(--accent);font-weight:bold}
+#conversationMenu button:disabled{opacity:.45}
+@media(min-width:760px){#conversationMenu{inset:15px 15px auto auto;margin:0;width:390px;border-radius:22px}}
+</style>
+
+<style>
+#settings #accountSettings[hidden]{display:none!important}
+#settings h2:focus{outline:none}
+#editor #settings{scroll-padding-bottom:82px}
+#editor #settings summary{scroll-margin-bottom:82px}
+#conversationMenu .chatGroup button:last-child:nth-child(even){grid-column:1/-1}
+@media(max-width:360px){#quickChats button{padding:8px 6px;font-size:13px}}
+</style>
