@@ -36,28 +36,60 @@ async function search(q,recent,env,headlines=false,scope="recent"){
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
  const fromXml=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' '})[x]).replace(/\s+/g,' ').trim()
  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
- const userAgent='CaipirIA/0.21 (https://caipiria.pages.dev)'
+ const userAgent='CaipirIA/0.23 (https://caipiria.pages.dev)'
  const providers=[]
  const add=(name,url,params,headers={})=>providers.push({name,url:url+(params?'?'+new URLSearchParams(params):''),headers:{Accept:'application/json',...headers}})
  const rss=()=>add('agencia-brasil','https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml',null,{Accept:'application/rss+xml, application/xml', 'User-Agent':userAgent})
  if(headlines)rss()
- if(key)add('brave','https://api.search.brave.com/res/v1/web/search',{q,count:6,country:'BR',search_lang:'pt-br',safesearch:'strict',...(recent?{freshness:'pd'}:{})},{'X-Subscription-Token':key})
- if(g&&cx)add('google','https://customsearch.googleapis.com/customsearch/v1',{q,key:g,cx,num:6,safe:'active',...(recent?{dateRestrict:'d3'}:{})})
- if(recent){
- if(!headlines)rss()
- // GDELT uses English translations; headlines can be retrieved by a source-language filter.
+ if(env.ENABLE_PAID_SEARCH==='true'&&key)add('brave','https://api.search.brave.com/res/v1/web/search',{q,count:6,country:'BR',search_lang:'pt',ui_lang:'pt-BR',safesearch:'strict',...(recent?{freshness:'pd'}:{})},{'X-Subscription-Token':key})
+ if(env.ENABLE_PAID_SEARCH==='true'&&g&&cx)add('google','https://customsearch.googleapis.com/customsearch/v1',{q,key:g,cx,num:6,safe:'active',...(recent?{dateRestrict:'d3'}:{})})
  const safeQ=q.replace(/[^\p{L}\p{N} -]/gu,' ').trim()
- add('gdelt','https://api.gdeltproject.org/api/v2/doc/doc',{query:(headlines?'sourcecountry:brazil':safeQ)+' sourcelang:portuguese',mode:'artlist',format:'json',timespan:'3d',sort:'datedesc',maxrecords:8})
- }else add('wiki','https://pt.wikipedia.org/w/api.php',{action:'query',generator:'search',gsrsearch:q,gsrlimit:6,prop:'extracts',exintro:1,explaintext:1,exchars:380,exlimit:6,format:'json',formatversion:2},{'User-Agent':userAgent})
+ const news=(phrase=false)=>add('noticias-rss','https://news.google.com/rss/search',{q:(phrase?String.fromCharCode(34)+safeQ+String.fromCharCode(34):safeQ)+(recent?' when:3d':''),hl:'pt-BR',gl:'BR',ceid:'BR:pt-419'},{Accept:'application/rss+xml, application/xml','User-Agent':userAgent})
+ const gdelt=()=>add('gdelt','https://api.gdeltproject.org/api/v2/doc/doc',{query:(headlines?'sourcecountry:brazil':safeQ)+' sourcelang:portuguese',mode:'artlist',format:'json',timespan:recent?'3d':'3m',sort:recent?'datedesc':'hybridrel',maxrecords:12})
+ const wiki=()=>add('wiki','https://pt.wikipedia.org/w/api.php',{action:'query',generator:'search',gsrsearch:q,gsrnamespace:0,gsrlimit:8,prop:'extracts',exintro:1,explaintext:1,exchars:380,exlimit:8,format:'json',formatversion:2},{'User-Agent':userAgent})
+ const fullWiki=()=>add('wiki-texto','https://pt.wikipedia.org/w/api.php',{action:'query',list:'search',srsearch:q,srnamespace:0,srlimit:8,srprop:'snippet|redirecttitle',format:'json',formatversion:2},{'User-Agent':userAgent})
+ const wikiEn=()=>add('wiki-en','https://en.wikipedia.org/w/api.php',{action:'query',generator:'search',gsrsearch:q,gsrnamespace:0,gsrlimit:6,prop:'extracts',exintro:1,explaintext:1,exchars:380,exlimit:6,format:'json',formatversion:2},{'User-Agent':userAgent})
+ const wikidata=()=>add('wikidata','https://www.wikidata.org/w/api.php',{action:'wbsearchentities',search:q,language:'pt',uselang:'pt',type:'item',limit:6,format:'json'},{'User-Agent':userAgent})
+ if(!recent){
+ wiki();
+ fullWiki();news();wikidata();gdelt();wikiEn();if(safeQ.split(/\s+/).length>=2&&safeQ.length<=80)news(true);
+ }else{if(!headlines)rss();news();gdelt();if(!headlines&&safeQ.split(/\s+/).length>=2&&safeQ.length<=80)news(true)}
+ const words=t=>[...new Set(normalize(String(t||'')).replace(/[^\p{L}\p{N}]+/gu,' ').split(/\s+/).filter(w=>w.length>1&&!/^(?:de|da|do|das|dos|em|na|no|as|os|um|uma|para|com|por|sobre|the|of)$/.test(w)))];
+ const terms=words(q)
+ const relevant=(t,e)=>{const found=new Set(words(t+' '+e));return terms.length&&terms.filter(w=>found.has(w)).length>=Math.max(1,Math.ceil(terms.length*.65))}
+ const editorial=['agenciabrasil.ebc.com.br','g1.globo.com','ge.globo.com','oglobo.globo.com','bbc.com','bbc.co.uk','cnnbrasil.com.br','folha.uol.com.br','uol.com.br','estadao.com.br','canaltech.com.br','tecmundo.com.br','techtudo.com.br','ign.com','adrenaline.com.br','omelete.com.br','forbes.com.br','meioemensagem.com.br','nasa.gov','gov.br'];
+ const approvedHost=h=>editorial.some(d=>h===d||h.endsWith('.'+d));
+ const safeEditorial=t=>!/(?:pornografia|porno|pornogr[aá]fic|cassino|apost(?:a|as|e)\b|site de apostas|vape|cigarro eletr[oô]nico|conte[uú]do adulto)/i.test(t)
  const budget=Date.now()+21000
- let limited=false,success=false
+ let limited=false,success=false,weak=null,metadataTried=false
+ async function articleMetadata(row){
+  if(metadataTried||Date.now()+1500>budget)return;
+  const u=new URL(row.url);
+  if(u.protocol!=='https:'||u.port||!approvedHost(u.hostname)||!row.headlineOnly)return;
+  metadataTried=true;
+  try{
+   const r=await fetch(u.href,{headers:{Accept:'text/html','User-Agent':userAgent},redirect:'manual',signal:AbortSignal.timeout(Math.min(2200,budget-Date.now()))});
+   if(!r.ok||!r.headers.get('content-type')?.includes('text/html')||!r.body)return;
+   const reader=r.body.getReader(),decoder=new TextDecoder();let html='',size=0;
+   try{while(size<160000){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;html+=decoder.decode(value,{stream:true});if(/<\/head>/i.test(html))break}}finally{await reader.cancel().catch(()=>{})}
+   const meta=[...html.matchAll(/<meta\s+[^>]{1,2500}>/gi)].map(m=>{
+    const attrs={};for(const a of m[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))attrs[a[1].toLowerCase()]=a[2]??a[3];return attrs
+   }).find(x=>['og:description','description'].includes((x.property||x.name||'').toLowerCase())&&x.content);
+   const desc=fromXml(meta?.content||'').slice(0,360);
+   if(desc.length>=35&&safeEditorial(desc)&&relevant(row.title,desc)){row.excerpt=desc;row.headlineOnly=false;row.kind='metadados-artigo'}
+  }catch{}
+ }
  for(const provider of providers){
  const remaining=budget-Date.now();if(remaining<1000)break
  try{
- const r=await fetch(provider.url,{headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(5500,remaining))})
+ const r=await fetch(provider.url,{headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(3000,remaining))})
  if(!r.ok){limited ||= r.status===429;continue}
  let items
- if(provider.name==='agencia-brasil'){
+ if(provider.name==='noticias-rss'){
+ const xml=await r.text();if(xml.length>2000000)continue;
+ const field=(item,tag)=>fromXml(item.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1]);
+ items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].flatMap(m=>{try{const x=m[1],src=x.match(/<source\s+[^>]*url=["']([^"']+)["'][^>]*>([\s\S]*?)<\/source>/i);if(!src)return [];const host=new URL(fromXml(src[1])).hostname;if(!approvedHost(host))return [];const link=new URL(field(x,'link'));if(link.protocol!=='https:'||!(link.hostname==='news.google.com'&&link.pathname.startsWith('/rss/articles/')||approvedHost(link.hostname)))return [];const publisher=fromXml(src[2]),title=field(x,'title').replace(' - '+publisher,'');const pub=Date.parse(field(x,'pubDate'));if(!safeEditorial(title)||!Number.isFinite(pub)||pub>Date.now()+300000||recent&&pub<Date.now()-3*86400000)return [];return [{title,url:link.href,description:'Manchete de '+publisher+'; texto integral não consultado.',pub,sourceHost:host,headlineOnly:true}]}catch{return []}});
+ }else if(provider.name==='agencia-brasil'){
  const xml=await r.text();if(xml.length>2000000)continue
  const fields=(item,tag)=>fromXml(item.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1])
  const terms=normalize(q).split(/\s+/).filter(w=>w.length>2&&!['brasil','noticias','sobre','hoje','recentes'].includes(w))
@@ -74,33 +106,53 @@ async function search(q,recent,env,headlines=false,scope="recent"){
  items=items.map(x=>({...x,description:new Date(x.pub).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})+' · '+x.description}))
  }else{
  const j=await r.json()
- items=j.items||j.web?.results||j.articles||j.query?.pages||[]
+ if(provider.name==='wiki-texto')items=(j.query?.search||[]).map(x=>({...x,description:fromXml(x.snippet),alias:x.redirecttitle}));
+ else if(provider.name==='wikidata')items=(j.search||[]).filter(x=>/^Q[0-9]+$/.test(x.id||'')).map(x=>({title:x.label,url:'https://www.wikidata.org/wiki/'+x.id,description:x.description,alias:x.match?.text||''}));
+ else items=j.items||j.web?.results||j.articles||j.query?.pages||[]
  }
  if(!Array.isArray(items))continue
  success=true
  const results=[],seen=new Set()
  for(const x of items){
  try{
- const link=new URL(x.link||x.url||(x.pageid?'https://pt.wikipedia.org/?curid='+Number(x.pageid):''))
+ const link=new URL(x.link||x.url||(x.pageid?'https://'+(provider.name==='wiki-en'?'en':'pt')+'.wikipedia.org/?curid='+Number(x.pageid):''))
  if(!/^https?:$/.test(link.protocol)||link.username||link.password||!x.title||link.href.length>1800||seen.has(link.href))continue
  if(provider.name==='agencia-brasil'&&link.hostname!=='agenciabrasil.ebc.com.br')continue
+ if(provider.name==='gdelt'&&!approvedHost(link.hostname))continue
  const title=fromXml(x.title).slice(0,145)
  if(!title)continue
  let date=''
  if(/^\d{8}T\d{6}Z$/.test(x.seendate||''))date='Data de registro: '+x.seendate.slice(6,8)+'/'+x.seendate.slice(4,6)+'/'+x.seendate.slice(0,4)
  const excerpt=fromXml(x.snippet||x.description||x.extract||date).slice(0,360)
- const publishedAt=provider.name==='agencia-brasil'&&Number.isFinite(x.pub)?new Date(x.pub).toISOString():undefined;
+ if(!headlines&&!relevant(title,excerpt+' '+(x.alias||'')))continue
+ if(!safeEditorial(title+' '+excerpt))continue
+ const publishedAt=['agencia-brasil','noticias-rss'].includes(provider.name)&&Number.isFinite(x.pub)?new Date(x.pub).toISOString():undefined;
  const stamp=provider.name==='gdelt'&&/^\d{8}T\d{6}Z$/.test(x.seendate||'')?x.seendate.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,'$1-$2-$3T$4:$5:$6Z'):'';
  const seenAt=stamp&&Number.isFinite(Date.parse(stamp))?new Date(stamp).toISOString():undefined;
- seen.add(link.href);results.push({title,url:link.href,excerpt,publishedAt,seenAt})
+ seen.add(link.href);results.push({title,url:link.href,excerpt,publishedAt,seenAt,alias:x.alias?fromXml(x.alias).slice(0,100):undefined,sourceHost:x.sourceHost,headlineOnly:x.headlineOnly===true||provider.name==='gdelt',kind:provider.name})
  if(results.length===4)break
  }catch{}
  }
  if([g,key].some(k=>k&&JSON.stringify(results).includes(k)))continue
- if(results.length)return reply({results,provider:provider.name})
+ if(results.length){
+ if(!recent&&results.every(x=>x.headlineOnly||!x.excerpt)){
+  const direct=results.find(x=>approvedHost(new URL(x.url).hostname));if(direct)await articleMetadata(direct);
+  if(results.every(x=>x.headlineOnly||!x.excerpt)){
+   if(!weak)weak={results,provider:provider.name};else for(const x of results){if(weak.results.length<4&&!weak.results.some(y=>y.url===x.url||normalize(y.title)===normalize(x.title)))weak.results.push(x)}
+   continue;
+  }
+ }
+ // A yesterday-only headlines feed should not prevent checking other sources for today.
+ if(headlines&&(scope==='today'||scope==='yesterday')){
+ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
+ const day=fmt.format(new Date(Date.now()-(scope==='yesterday'?86400000:0)));
+ if(!results.some(x=>x.publishedAt&&fmt.format(new Date(x.publishedAt))===day)){weak=weak||{results,provider:provider.name};continue}
+ }
+ return reply({results,provider:provider.name})
+ }
  }catch{ /* Try next independent source; never expose credentials or provider errors. */ }
  }
- return success?reply({results:[]}):err(limited?429:502)
+ return weak?reply(weak):success?reply({results:[]}):err(limited?429:502)
 }
 
 async function body20(req){
