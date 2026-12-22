@@ -4,39 +4,68 @@ const cookie=(token='',seconds=0)=>'__Host-caipir='+token+'; Max-Age='+seconds+'
 const err=(status)=>reply({error:true},status)
 const info=u=>({id:u.id,email:u.email,last:u.last_sign_in_at,premium:u.app_metadata?.premium===true})
 
-async function search(q,recent,env){
+async function search(q,recent,env,headlines=false){
  if(typeof q!=='string'||!q.trim()||q.length>180)return err(400)
+ q=q.trim();recent=recent===true;headlines=headlines===true&&recent&&q.toLowerCase()==='brasil'
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
- let url,params,headers={Accept:'application/json'}
- if(g&&cx){
- url='https://customsearch.googleapis.com/customsearch/v1'
- params={q,key:g,cx,num:4,safe:'active',...(recent?{dateRestrict:'w1'}:{})}
- }else if(key){
- url='https://api.search.brave.com/res/v1/web/search'
- params={q,count:4,country:'BR',safesearch:'strict',...(recent?{freshness:'pw'}:{})}
- headers['X-Subscription-Token']=key
- }else if(recent){
- url='https://api.gdeltproject.org/api/v2/doc/doc'
- params={query:q+' sourcelang:portuguese',mode:'artlist',format:'json',timespan:'3d',sort:'datedesc',maxrecords:6}
+ const fromXml=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' '})[x]).replace(/\s+/g,' ').trim()
+ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ const userAgent='CaipirIA/0.16 (https://caipiria.pages.dev)'
+ const providers=[]
+ const add=(name,url,params,headers={})=>providers.push({name,url:url+(params?'?'+new URLSearchParams(params):''),headers:{Accept:'application/json',...headers}})
+ const rss=()=>add('agencia-brasil','https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml',null,{Accept:'application/rss+xml, application/xml', 'User-Agent':userAgent})
+ if(headlines)rss()
+ if(key)add('brave','https://api.search.brave.com/res/v1/web/search',{q,count:6,country:'BR',search_lang:'pt-br',safesearch:'strict',...(recent?{freshness:'pd'}:{})},{'X-Subscription-Token':key})
+ if(g&&cx)add('google','https://customsearch.googleapis.com/customsearch/v1',{q,key:g,cx,num:6,safe:'active',...(recent?{dateRestrict:'d3'}:{})})
+ if(recent){
+ if(!headlines)rss()
+ // GDELT uses English translations; headlines can be retrieved by a source-language filter.
+ const safeQ=q.replace(/[^\p{L}\p{N} -]/gu,' ').trim()
+ add('gdelt','https://api.gdeltproject.org/api/v2/doc/doc',{query:(headlines?'sourcecountry:brazil':safeQ)+' sourcelang:portuguese',mode:'artlist',format:'json',timespan:'3d',sort:'datedesc',maxrecords:8})
+ }else add('wiki','https://pt.wikipedia.org/w/api.php',{action:'query',generator:'search',gsrsearch:q,gsrlimit:6,prop:'extracts',exintro:1,explaintext:1,exchars:380,exlimit:6,format:'json',formatversion:2},{'User-Agent':userAgent})
+ const budget=Date.now()+21000
+ let limited=false,success=false
+ for(const provider of providers){
+ const remaining=budget-Date.now();if(remaining<1000)break
+ try{
+ const r=await fetch(provider.url,{headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(5500,remaining))})
+ if(!r.ok){limited ||= r.status===429;continue}
+ let items
+ if(provider.name==='agencia-brasil'){
+ const xml=await r.text();if(xml.length>2000000)continue
+ const fields=(item,tag)=>fromXml(item.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1])
+ const terms=normalize(q).split(/\s+/).filter(w=>w.length>2&&!['brasil','noticias','sobre','hoje','recentes'].includes(w))
+ items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].map(m=>{
+ const x=m[1],title=fields(x,'title'),link=fields(x,'link'),desc=fields(x,'description'),pub=Date.parse(fields(x,'pubDate'))
+ return {title,url:link,description:desc,pub}
+ }).filter(x=>Number.isFinite(x.pub)&&x.pub<=Date.now()+300000&&x.pub>=Date.now()-72*3600000&&(headlines||terms.length&&terms.every(w=>normalize(x.title+' '+x.description).includes(w))))
+ .sort((a,b)=>b.pub-a.pub)
+ .map(x=>({...x,description:new Date(x.pub).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})+' · '+x.description}))
  }else{
- url='https://pt.wikipedia.org/w/api.php'
- params={action:'query',generator:'search',gsrsearch:q,gsrlimit:4,prop:'extracts',exintro:1,explaintext:1,exchars:380,exlimit:4,format:'json',formatversion:2}
- headers['User-Agent']='CaipirIA/0.12 ('+(env.URL||'https://caipiria.pages.dev')+')'
+ const j=await r.json()
+ items=j.items||j.web?.results||j.articles||j.query?.pages||[]
  }
- const r=await fetch(url+'?'+new URLSearchParams(params),{headers,redirect:'manual',signal:AbortSignal.timeout(8000)})
- if(!r.ok)return err(r.status===429?429:502)
- const j=await r.json(),results=[]
- for(const x of j.items||j.web?.results||j.articles||j.query?.pages||[]){
+ if(!Array.isArray(items))continue
+ success=true
+ const results=[],seen=new Set()
+ for(const x of items){
  try{
  const link=new URL(x.link||x.url||(x.pageid?'https://pt.wikipedia.org/?curid='+Number(x.pageid):''))
- if(!/^https?:$/.test(link.protocol)||link.username||link.password||!x.title||link.href.length>1800)continue
- const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()
- results.push({title:clean(x.title).slice(0,145),url:link.href,excerpt:clean(x.snippet||x.description||x.extract||x.seendate).slice(0,360)})
+ if(!/^https?:$/.test(link.protocol)||link.username||link.password||!x.title||link.href.length>1800||seen.has(link.href))continue
+ const title=fromXml(x.title).slice(0,145)
+ if(!title)continue
+ let date=''
+ if(/^\d{8}T\d{6}Z$/.test(x.seendate||''))date='Data de registro: '+x.seendate.slice(6,8)+'/'+x.seendate.slice(4,6)+'/'+x.seendate.slice(0,4)
+ const excerpt=fromXml(x.snippet||x.description||x.extract||date).slice(0,360)
+ seen.add(link.href);results.push({title,url:link.href,excerpt})
  if(results.length===4)break
  }catch{}
  }
- if([g,key].some(k=>k&&JSON.stringify(results).includes(k)))return err(502)
- return reply({results})
+ if([g,key].some(k=>k&&JSON.stringify(results).includes(k)))continue
+ if(results.length)return reply({results,provider:provider.name})
+ }catch{ /* Try next independent source; never expose credentials or provider errors. */ }
+ }
+ return success?reply({results:[]}):err(limited?429:502)
 }
 
 export async function onRequest({request:req,env}){
@@ -44,8 +73,8 @@ export async function onRequest({request:req,env}){
  try{
  const raw=await req.text()
  if(raw.length>1800)return err(413)
- const {action,email,code,q,recent,page,id,premium}=JSON.parse(raw)
- if(action==='search')return await search(q,recent,env)
+ const {action,email,code,q,recent,page,id,premium,headlines}=JSON.parse(raw)
+ if(action==='search')return await search(q,recent,env,headlines)
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
  const auth=async(path,body,bearer=anon,method=body?'POST':'GET')=>{
