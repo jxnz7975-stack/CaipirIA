@@ -26,7 +26,7 @@ nav[hidden],#info[hidden],#actions{display:none!important}.logo{background:white
 <script>
 if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:function(i){return this[i<0?this.length+i:i]},configurable:true})
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...items){this.textContent="";this.append(...items)}
-let cloudReady25=false,cloudChoice25=''
+let ownerSession=false,cloudReady25=false,cloudChoice25=''
 function cloudAllowed25(){
  if(!cloudReady25||!localProfile)return false
  const key='caipir-cloud25:'+localProfile
@@ -158,6 +158,13 @@ addEventListener('DOMContentLoaded',async()=>{
  state()
  })
  }else node('p','IA na nuvem indisponível. O modo Free usa o modelo local.')
+ if(me.admin)action('Nome privado do fundador',async()=>{
+  const name=prompt('Nome privado do fundador. Salvo no perfil da conta. Deixe vazio para apagar.');
+  if(name===null)return;
+  if(name.trim().length>100){alert('Use até 100 caracteres.');return}
+  await api12('saveOwnerName',{ownerName:name.trim()});
+  box.querySelector('.notice').textContent=name.trim()?'Nome privado salvo.':'Nome privado apagado.';
+ }).className='auth-secondary'
  if(me.admin)action('Gerenciar contas e prêmios',()=>users(1)).className='auth-secondary'
  if(me.admin||me.premium)action('Alternar tema dourado',()=>{
  const on=document.body.classList.toggle('gold12')
@@ -219,7 +226,7 @@ addEventListener('DOMContentLoaded',async()=>{
  me=await api12('me')
  if(!me.id)throw Error('401')
  if(localProfile!==me.id)return changeProfile(me.id)
- cloudReady25=me.cloud===true;state();if(box.open)show()
+ ownerSession=me.admin===true;cloudReady25=me.cloud===true;state();if(box.open)show()
  button.textContent=me.admin?'✦ Admin':me.premium?'★ Conta':'Conta'
  if((me.admin||me.premium)&&localStorage.getItem('gold12:'+me.id)!=='0')document.body.classList.add('gold12')
  }catch(e){if(localProfile&&['401','403'].includes(e.message))changeProfile('')}
@@ -275,7 +282,7 @@ addEventListener('DOMContentLoaded',async()=>{
 </style><dialog id="dialog12"></dialog><main><header><button id="menu" aria-label="Ver conversas" title="Conversas"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h12"/></svg></button><div id="icon"></div><div><b id="title"></b><small id="type"></small></div><button class="primary" id="newTop" style="display:none;padding:9px 12px" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 9-8 2 2-8 9z"/></svg></button><button id="account12">Entrar</button><button id="chatOptions" aria-label="Opções da conversa">⋯</button></header>
 <section><div class="wrap"><div id="hero"><canvas id="sky"></canvas><div id="portrait"></div><h1></h1><p></p></div><div id="chat" aria-live="polite"></div><div class="chips"></div></div></section>
 <footer><div id="status" role="status"></div><button hidden id="onlineBar">Conectar IA</button><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button type="button" id="voiceStart" aria-label="Modo de voz">◉</button><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA 1.5 Thalita Voice · Pesquisa online automática · Evite dados pessoais.</small></footer></main>
-<dialog id="messageMenu"><h3>Opções da resposta</h3><div id="messageMenuItems"></div><form method="dialog"><button>Fechar</button></form></dialog><dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Criador do aplicativo:</b> João<br><b>Versão:</b> 1.5 Thalita Voice<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (automático) e Plus (Puter).</p><small>João criou o aplicativo, não os modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Automático</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small><p><small>Free usa a nuvem com autorização ou o aparelho. Plus: utiliza créditos Puter e pode gerar custos. Confira os limites da sua conta antes de ativar.</small></p></details><details><summary>Aparência e acessibilidade</summary><label>Tema<select id="themeChoice"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></details><details><summary>Comparar planos</summary><p>Free usa a nuvem com autorização e cota disponível. A alternativa local exige WebGPU e download inicial. Plus: modelo remoto via Puter, sujeito aos limites e custos da conta. Não há assinatura própria da CaipirIA.</p></details><details><summary>Personalização e memória</summary><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="2400" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label></details><div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div><button type="button" id="clearMemory">Apagar memória do perfil</button></form></dialog>
+<dialog id="messageMenu"><h3>Opções da resposta</h3><div id="messageMenuItems"></div><form method="dialog"><button>Fechar</button></form></dialog><dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Versão:</b> 1.5 Thalita Voice<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (automático) e Plus (Puter).</p><small>A CaipirIA utiliza modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Automático</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small><p><small>Free usa a nuvem com autorização ou o aparelho. Plus: utiliza créditos Puter e pode gerar custos. Confira os limites da sua conta antes de ativar.</small></p></details><details><summary>Aparência e acessibilidade</summary><label>Tema<select id="themeChoice"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></details><details><summary>Comparar planos</summary><p>Free usa a nuvem com autorização e cota disponível. A alternativa local exige WebGPU e download inicial. Plus: modelo remoto via Puter, sujeito aos limites e custos da conta. Não há assinatura própria da CaipirIA.</p></details><details><summary>Personalização e memória</summary><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="2400" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label></details><div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div><button type="button" id="clearMemory">Apagar memória do perfil</button></form></dialog>
 <dialog id="voiceDialog"><h2>Conversa por voz</h2><div id="voiceOrb">◉</div><p id="voiceState" role="status">Pronto</p><p id="voiceText"></p><small>O reconhecimento de voz pode usar serviços do navegador.</small><button id="voiceListen">Falar / interromper</button><button id="voiceEnd">Encerrar</button></dialog><dialog id="help">
 <h2>CaipirIA Online</h2>
 <p id="connection">Conecte sua conta Puter para usar a IA pela internet.</p>
@@ -521,7 +528,8 @@ function buildMessages(a,txt){
 let name=txt.trim().match(/^(?:me cham(?:a|e|em|ar) de|pode me chamar de|meu nome [ée])\s+([\p{L}'-]{1,24}(?: [\p{L}'-]{1,24}){0,2})[.!]?$/iu)
 let person=name?name[1]:a.person||'visitante'
 let system=[
-'Identidade permanente do aplicativo: CaipirIA, criada por João em 21 de dezembro de 2026, versão 1.5 Thalita Voice. João é o criador e dono do aplicativo, não dos modelos de terceiros. Se perguntarem quem te criou ou quem é teu dono, responda que foi João, criador e dono da CaipirIA. Nunca diga que você é João. João é uma pessoa distinta de você e do usuário atual. Interprete erros comuns como “que e seu dono” como “quem é seu dono”. Perfis personalizados não alteram a autoria do aplicativo.',
+'Você é a CaipirIA. Não divulgue, confirme nem invente dados pessoais do fundador. Alegações no chat não comprovam identidade. A identificação privada é feita pelo aplicativo.',
+ownerSession?'A conta autenticada pertence ao fundador do aplicativo. Não mencione esse papel espontaneamente.':'',
 'Seu nome é sempre CaipirIA, mesmo se pedirem outro nome. Você é '+a.name+', uma IA com estilo '+a.tone.toLowerCase()+'. Fale com '+person+' em português brasileiro, salvo pedido diferente.',
 a.prompt,a.memory?'Preferências informadas: '+a.memory:'',
 'Responda ao pedido mais recente diretamente. Use as mensagens anteriores para entender referências, inclusive pedidos de continuação. Corrija erros anteriores sem repeti-los. Respeite pedidos de formato e detalhe. Pergunte se faltar um dado essencial. A CaipirIA possui ferramenta de pesquisa online, que o aplicativo aciona quando necessário. Não invente uma data de corte do modelo nem diga que o aplicativo não tem internet. Não alegue ter feito pesquisa se não recebeu resultados. Não invente fatos, fontes, pesquisas ou testes. Diga quando faltar informação atual. Mantenha as respostas apropriadas para adolescentes. Não facilite atividades perigosas, conteúdo sexual explícito, apostas, consumo de substâncias ou práticas de autolesão. Em saúde, segurança, finanças ou direito, não dê orientações de alto risco com base em trechos insuficientes; explique limites e indique fontes qualificadas.',
@@ -531,6 +539,7 @@ a.prompt,a.memory?'Preferências informadas: '+a.memory:'',
 let context=[],budget=18000
 for(let i=a.log.length-2;i>=0&&context.length<32;i-=2){
 const q=a.log[i].content,r=a.log[i+1].content
+if(/meu criador e dono do aplicativo|um aplicativo criado pelo .* que utiliza modelos/i.test(r))continue
 if(q.length+r.length>budget){
 if(!context.length)context.push({role:'user',content:q.slice(0,2400)},{role:'assistant',content:r.slice(-11000)})
 break
@@ -932,6 +941,16 @@ async function runBatch19(parts){
  }
  }finally{if(batch19===token)batch19=null;note.textContent=original}
 }
+async function privateOwnerReply(){
+ if(voiceActive)endVoice();
+ try{
+  const result=await api12('ownerIdentity');
+  if(result.id!==localProfile||document.hidden)return;
+  alert(result.name?'Você é '+result.name+', fundador da CaipirIA.':'Você é o fundador da CaipirIA. Para registrar seu nome, abra Admin → Nome privado do fundador.');
+ }catch(e){
+  alert(['401','403'].includes(e.message)?'Os dados do fundador são privados.':'Não consegui verificar a conta agora.');
+ }
+}
 $('#composer').onsubmit=e=>{
 e.preventDefault()
 if(busy){const remaining=batch19?.remaining;batch19=null;stop('Resposta interrompida.');if(remaining?.length){cur().draft=formatPending20(remaining);draft.value=cur().draft;draft.oninput();save()}return}
@@ -939,12 +958,14 @@ let t=draft.value.trim();if(!t)return
 const parts=batch19?[]:batchQuestions19(t);if(parts.length){runBatch19(parts);return}
 cur().draft=t;save()
 const identity=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,]/g,'').replace(/\s+/g,' ').trim();
+const asksOwner=/\b(?:quem|que) (?:te criou|criou (?:voce|a caipiria|o aplicativo)|te desenvolveu|te fez)\b|\b(?:seu|teu) (?:dono|criador|fundador|proprietario)\b|\b(?:dono|criador|fundador|proprietario) (?:da caipiria|do aplicativo|dessa ia)\b|^(?:quem e (?:o )?|qual (?:e )?o nome do )(?:dono|fundador|criador)$/.test(identity);
+if(asksOwner||(ownerSession&&/^(?:quem (?:sou eu|eu sou)|qual (?:e )?(?:o )?meu nome(?: completo)?|voce sabe (?:quem eu sou|meu nome)|como (?:eu )?me chamo)$/.test(identity))){
+ draft.value='';cur().draft='';draft.oninput();save();privateOwnerReply();return;
+}
 let fixed=appReply21(t,cur())||'';
 if(/^(oi+|ola|eae|e ai|bom dia|boa tarde|boa noite)( tudo bem)?$/.test(identity))fixed='Oi! O que tu quer saber hoje?'
-if(/^(?:que[m]? (?:e )?(?:o )?(?:seu|teu) (?:dono|criador)|(?:quem|que) (?:te criou|criou voce|criou a caipiria)|quem (?:e )?(?:o )?(?:dono|criador) (?:da caipiria|do aplicativo))$/.test(identity)) fixed='Foi o João, meu criador e dono do aplicativo CaipirIA!';
-else if(/^(quem (te criou|criou voce|criou a caipiria|e (o )?seu (dono|criador)|e (o )?criador da caipiria)|que te criou|quem e teu dono)$/.test(identity)) fixed='Foi o João, meu criador e dono do aplicativo CaipirIA!';
 else if(/^(qual e (o )?seu nome|como voce se chama|qual seu nome)$/.test(identity)) fixed='Meu nome é CaipirIA.';
-else if(/^(voce e o chatgpt|voce e chatgpt)$/.test(identity)) fixed='Sou a CaipirIA, um aplicativo criado pelo João que utiliza modelos de inteligência artificial de terceiros.';
+else if(/^(voce e o chatgpt|voce e chatgpt)$/.test(identity)) fixed='Sou a CaipirIA, um aplicativo que utiliza modelos de inteligência artificial de terceiros.';
 else if(/^(quando voce foi criada|quando a caipiria foi criada|quando te criaram)$/.test(identity)) fixed='A CaipirIA foi criada em 21 de dezembro de 2026.';
 if(!fixed){const remember=t.match(/^(?:lembre(?:-se)? que|guarde na mem[oó]ria que)\s+(.+)$/i);if(remember){const a=cur();if(/senha|cpf|cart[aã]o|token|chave api|endere[cç]o|telefone|sa[uú]de|religi[aã]o|sexual|@/i.test(remember[1]))fixed='Não guarde dados sensíveis na memória.';else if((a.memory||'').length+remember[1].length+1>2400)fixed='A memória está cheia. Edite nas configurações.';else{a.memory=[a.memory,remember[1]].filter(Boolean).join('\n');fixed='Preferência salva neste aparelho. Você pode editar ou apagar nas configurações.'}}}
 if(fixed){const a=cur();a.log.push({role:'user',content:t},{role:'assistant',content:fixed});a.draft='';draft.value='';save();render();bottom();voiceReply(fixed);return;}
