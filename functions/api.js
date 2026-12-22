@@ -79,7 +79,7 @@ async function gameReleases(edition){
  return rows.map(r=>r.value).filter(Boolean)
 }
 
-async function search(q,recent,env,headlines=false,scope="recent",allowSerp=false,site="",topic=""){
+async function search(q,recent,env,headlines=false,scope="recent",founder=false,site="",topic=""){
  if(typeof q!=='string'||!q.trim()||q.length>180)return err(400)
  q=q.trim().replace(/\bstremer(s)?\b/gi,'streamer$1');if(/@|https?:\/\/|\b(?:senha|password|cpf|token|api key|chave api|telefone|cartao de credito)\b|\d{8,}|[a-z0-9_-]{32,}/i.test(q.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return err(400);recent=recent===true;headlines=headlines===true&&recent&&q.toLowerCase()==='brasil'
  if(typeof site!=='string'||site&&(site.length>120||!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(site)))return err(400)
@@ -97,8 +97,15 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  const add=(name,url,params,headers={})=>providers.push({name,url:url+(params?'?'+new URLSearchParams(params):''),headers:{Accept:'application/json',...headers}})
  const rss=()=>add('agencia-brasil','https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml',null,{Accept:'application/rss+xml, application/xml', 'User-Agent':userAgent})
  if(headlines)rss()
- // A single quota-controlled search, only after verifying the founder's session.
- const serpKey=allowSerp&&typeof env.SERPAPI_KEY==='string'?env.SERPAPI_KEY.trim():'';
+ // Only the authenticated founder can use Tavily and SerpApi.
+ const tavilyKey=founder&&typeof env.TAVILY_API_KEY==='string'?env.TAVILY_API_KEY.trim():''
+ if(tavilyKey&&!headlines)providers.push({
+  name:'tavily',url:'https://api.tavily.com/search',method:'POST',
+  headers:{Authorization:'Bearer '+tavilyKey,'Content-Type':'application/json'},
+  body:JSON.stringify({query:q,search_depth:'basic',max_results:6,include_answer:false,include_raw_content:false,
+   ...(site?{include_domains:[site]}:{}),...(recent?{time_range:'week'}:{})})
+ })
+ const serpKey=founder&&typeof env.SERPAPI_KEY==='string'?env.SERPAPI_KEY.trim():'';
  if(serpKey&&!headlines)add('serpapi','https://serpapi.com/search.json',{engine:'google',q:webQuery,api_key:serpKey,hl:'pt-BR',gl:'br',google_domain:'google.com.br',safe:'active',nfpr:'0',num:8,...(recent?{tbs:'qdr:d'}:{})})
 
  if(env.ENABLE_PAID_SEARCH==='true'&&key)add('brave','https://api.search.brave.com/res/v1/web/search',{q:webQuery,count:6,country:'BR',search_lang:'pt',ui_lang:'pt-BR',safesearch:'strict',...(recent?{freshness:'pd'}:{})},{'X-Subscription-Token':key})
@@ -155,7 +162,7 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  async function collect(provider){
  const remaining=budget-Date.now();if(remaining<600)return []
  try{
- const r=await fetch(provider.url,{headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(provider.name==='serpapi'?6500:3000,remaining))})
+ const r=await fetch(provider.url,{method:provider.method||'GET',body:provider.body,headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(['tavily','serpapi'].includes(provider.name)?5500:3000,remaining))})
  if(!r.ok){limited ||= r.status===429;return []}
  let items
  if(provider.name==='noticias-rss'){
@@ -184,6 +191,7 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  else if(provider.name==='science')items=(j.message?.items||[]).filter(x=>/^10\.\d+\//.test(x.DOI)).map(x=>({title:x.title?.[0],url:'https://doi.org/'+x.DOI,description:[x.title?.[0],x.publisher].filter(Boolean).join(' · ')}))
  else if(provider.name==='wiki-texto')items=(j.query?.search||[]).map(x=>({...x,description:fromXml(x.snippet),alias:x.redirecttitle}));
  else if(provider.name==='wikidata')items=(j.search||[]).filter(x=>/^Q[0-9]+$/.test(x.id||'')).map(x=>({title:x.label,url:'https://www.wikidata.org/wiki/'+x.id,description:x.description,alias:x.match?.text||''}));
+ else if(provider.name==='tavily')items=(j.results||[]).map(x=>({title:x.title,url:x.url,description:x.content}))
  else if(provider.name==='serpapi'){if(j.error||j.search_metadata?.status==='Error'){limited=true;return []}items=j.organic_results||[];}
  else items=j.items||j.web?.results||j.articles||j.query?.pages||[]
  }
@@ -197,7 +205,7 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  if(provider.name==='agencia-brasil'&&link.hostname!=='agenciabrasil.ebc.com.br')continue
  if(provider.name==='gdelt'&&(link.protocol!=='https:'||!publicPublisher(link.hostname)))continue
  if(!within(x.sourceHost||link.hostname))continue
- if(['brave','google','serpapi'].includes(provider.name)&&(!/^https:$/.test(link.protocol)||/(?:porn|xxx|casino|cassino|betting|onlyfans|vape|cigar|gambling|sportsbook)/i.test(link.hostname)))continue
+ if(['brave','google','serpapi','tavily'].includes(provider.name)&&(!/^https:$/.test(link.protocol)||/(?:porn|xxx|casino|cassino|betting|onlyfans|vape|cigar|gambling|sportsbook)/i.test(link.hostname)))continue
  const title=fromXml(x.title).slice(0,145)
  if(!title)continue
  let date=''
@@ -212,12 +220,12 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  if(results.length===4)break
  }catch{}
  }
- if([g,key,serpKey].some(k=>k&&JSON.stringify(results).includes(k)))return []
+ if([g,key,serpKey,tavilyKey].some(k=>k&&JSON.stringify(results).includes(k)))return []
  return results
  }catch{return []}
  }
  // Keep metered providers sequential. Supplement their results with independent public sources.
- const paid=new Set(['serpapi','brave','google'])
+ const paid=new Set(['tavily','serpapi','brave','google'])
  const pool=[]
  for(const p of providers.filter(p=>paid.has(p.name))){
   pool.push(...await collect(p))
@@ -279,7 +287,7 @@ async function body20(req){
 }
 // A caller cannot select the metered search provider through request JSON.
 async function founderSearch24(req,env){
- if(!env.SERPAPI_KEY||!env.ADMIN_UID||!env.SUPABASE_ANON_KEY||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(env.SUPABASE_URL||''))return false;
+ if((!env.SERPAPI_KEY&&!env.TAVILY_API_KEY)||!env.ADMIN_UID||!env.SUPABASE_ANON_KEY||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(env.SUPABASE_URL||''))return false;
  const jwt=req.headers.get('cookie')?.match(/(?:^|; *)__Host-caipir=([\w.-]+)/)?.[1];
  if(!jwt)return false;
  try{
