@@ -4,6 +4,32 @@ const cookie=(token='',seconds=0)=>'__Host-caipir='+token+'; Max-Age='+seconds+'
 const err=(status)=>reply({error:true},status)
 const info=u=>({id:u.id,email:u.email,last:u.last_sign_in_at,premium:u.app_metadata?.premium===true})
 
+async function animeCatalog19(genre){
+ const allowed=new Set(['adventure','action','comedy','sports','fantasy','science-fiction','mystery'])
+ const params={'filter[ageRating]':'PG','sort':'-averageRating','page[limit]':'20','fields[anime]':'slug,canonicalTitle,ageRating,averageRating,episodeCount,subtype'}
+ if(allowed.has(genre))params['filter[categories]']=genre
+ let unavailable=false
+ for(const host of ['https://kitsu.io','https://kitsu.app']){
+ try{
+ const r=await fetch(host+'/api/edge/anime?'+new URLSearchParams(params),{headers:{Accept:'application/vnd.api+json'},redirect:'follow',signal:AbortSignal.timeout(7000)})
+ if(!r.ok){unavailable=true;continue}
+ const data=(await r.json()).data;if(!Array.isArray(data)){unavailable=true;continue}
+ const seen=new Set(),results=[]
+ for(const entry of data){
+ const a=entry?.attributes;if(!a||!['G','PG'].includes(a.ageRating)||!/^[a-z0-9-]+$/i.test(a.slug||'')||typeof a.canonicalTitle!=='string'||seen.has(a.slug))continue
+ if(a.subtype&&a.subtype!=='TV')continue
+ const score=Number(a.averageRating),eps=Number(a.episodeCount)
+ const details=['Série de anime',Number.isFinite(score)&&score>0&&score<=100?'avaliação da comunidade: '+(score/10).toFixed(1).replace('.',',')+'/10':'',Number.isInteger(eps)&&eps>0?'episódios: '+eps:''].filter(Boolean).join(' · ')
+ seen.add(a.slug);
+ results.push({title:a.canonicalTitle.slice(0,145),url:'https://kitsu.app/anime/'+a.slug,excerpt:details})
+ if(results.length===3)break
+ }
+ if(results.length)return reply({results,provider:'kitsu'})
+ }catch{unavailable=true}
+ }
+ return unavailable?err(502):reply({results:[]})
+}
+
 async function search(q,recent,env,headlines=false){
  if(typeof q!=='string'||!q.trim()||q.length>180)return err(400)
  q=q.trim();recent=recent===true;headlines=headlines===true&&recent&&q.toLowerCase()==='brasil'
@@ -73,8 +99,8 @@ export async function onRequest({request:req,env}){
  try{
  const raw=await req.text()
  if(raw.length>1800)return err(413)
- const {action,email,code,q,recent,page,id,premium,headlines}=JSON.parse(raw)
- if(action==='search')return await search(q,recent,env,headlines)
+ const {action,email,code,q,recent,page,id,premium,headlines,catalog,genre}=JSON.parse(raw)
+ if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,env,headlines)}
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
  const auth=async(path,body,bearer=anon,method=body?'POST':'GET')=>{
