@@ -66,8 +66,10 @@ addEventListener('DOMContentLoaded',async()=>{
  }
  function start(title){
  box.replaceChildren()
+ box.classList.toggle('auth-modern', ['Entrar ou criar conta','Confira seu e-mail','Digite o código','Confirmando acesso…'].includes(title))
  const close=node('button','×');close.className='close12';close.ariaLabel='Fechar';close.onclick=()=>box.close()
- node('h2',title);const n=node('div','');n.className='notice';n.setAttribute('role','status')
+ if(box.classList.contains('auth-modern')){const mark=node('div','C');mark.className='auth-mark';const brand=node('div','CAIPIRIA');brand.className='auth-brand'}
+ node('h2',title==='Entrar ou criar conta'?'Boas-vindas à CaipirIA':title);const n=node('div','');n.className='notice';n.setAttribute('role','status')
  }
  async function users(page){
  const data=await api12('users',{page})
@@ -99,9 +101,10 @@ addEventListener('DOMContentLoaded',async()=>{
  })
  action('Sair',async()=>{await api12('logout');changeProfile('')})
  }else{
- node('p','Use seu e-mail para receber um link de acesso. No primeiro acesso, sua conta será criada.')
- const input=node('input','');input.type='email';input.placeholder='Seu e-mail';input.autocomplete='email';input.required=true
- action('Enviar link',async()=>{
+ node('p','Entre ou crie sua conta para continuar. Sem precisar de senha.').className='auth-sub'
+ const label=node('label','Endereço de e-mail');label.htmlFor='authEmail12'
+ const input=node('input','');input.type='email';input.placeholder='nome@exemplo.com';input.autocomplete='email';input.required=true;input.id='authEmail12'
+ const sendButton=action('Continuar com e-mail  →',async()=>{
  if(!input.reportValidity())return
  const email=input.value.trim()
  await api12('send',{email})
@@ -123,8 +126,10 @@ addEventListener('DOMContentLoaded',async()=>{
  action('Voltar',show);otp.focus()
  })
  })
+ sendButton.className='auth-primary';input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendButton.click()}})
+ node('div','✉  Enviaremos um link de acesso ao seu e-mail.').className='auth-hint'
  }
- node('p','As conversas ficam neste navegador, separadas por perfil. O administrador vê o e-mail, o último acesso e o selo. Este login é separado do Puter.')
+ node('p','As conversas ficam neste navegador, separadas por perfil. O administrador vê o e-mail, o último acesso e o selo. Este login é separado do Puter.').className='auth-privacy'
  }
  button.onclick=()=>{
  if(location.protocol==='file:'){
@@ -183,6 +188,24 @@ addEventListener('DOMContentLoaded',async()=>{
 .gold12 #account12,.gold12 #dialog12 h2,.gold12 #title{color:#efb843}
 .gold12 #send,.gold12 .me .bubble{background:linear-gradient(135deg,#ffe9ad,#da9e35)!important;color:#281702!important}
 .sources12{color:inherit;font-weight:bold}.sources12 a{display:block;margin-top:10px;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:400;overflow-wrap:anywhere}
+</style><style>
+#dialog12.auth-modern{box-sizing:border-box;width:min(440px,94vw);padding:32px 28px 24px;border-radius:30px;background:radial-gradient(ellipse at 50% 0%,#30254b 0%,#171721 45%);border:1px solid #a99ad533;box-shadow:0 24px 90px #0008;text-align:center;color:#fafafa;animation:authEnter .25s ease-out}
+#dialog12.auth-modern .close12{position:absolute;right:14px;top:14px;background:#ffffff09;border:1px solid #ffffff20;width:36px;height:36px;padding:0}
+#dialog12 .auth-mark{margin:0 auto 12px;width:56px;height:56px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#c4b5fd,#8170d8);color:#171326;font-size:32px;font-weight:800;box-shadow:0 8px 32px #a78bfa40}
+#dialog12 .auth-brand{font-size:11px;letter-spacing:.23em;color:#c9baf8;font-weight:700}
+#dialog12.auth-modern h2{font-size:clamp(23px,6vw,30px);letter-spacing:-.045em;margin:12px 0;color:#fff;line-height:1.15}
+#dialog12.auth-modern .auth-sub{margin:10px auto 25px;max-width:290px;color:#c7c4d3}
+#dialog12.auth-modern label{display:block;text-align:left;font-size:13px;font-weight:600;margin:0 0 8px;color:#e6e2f0}
+#dialog12.auth-modern input{background:#ffffff08;border:1px solid #ffffff35;border-radius:14px;padding:15px;font-size:16px;outline:none;color:#fff}
+#dialog12.auth-modern input:focus{border-color:#b5a5ff;box-shadow:0 0 0 3px #a78bfa22}
+#dialog12.auth-modern button:not(.close12){width:100%;margin:12px 0 0;padding:13px;border-radius:14px}
+#dialog12.auth-modern button.auth-primary{background:#eee9ff;color:#211938;border:0;font-size:15px;font-weight:750}
+#dialog12.auth-modern button:disabled{opacity:.6}
+#dialog12 .auth-hint{font-size:12px;color:#c7c4d3;margin:15px 0}
+#dialog12.auth-modern .auth-privacy{border-top:1px solid #ffffff18;padding-top:15px;font-size:11px;color:#aaa6b8;margin-bottom:0}
+#dialog12.auth-modern .notice:not(:empty){background:#ffb99712;border-radius:10px;padding:10px;margin:10px 0;font-size:13px}
+@keyframes authEnter{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#dialog12.auth-modern{animation:none}}
 </style><dialog id="dialog12"></dialog><main><header><button id="menu" aria-label="Ver conversas" title="Conversas"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h12"/></svg></button><div id="icon"></div><div><b id="title"></b><small id="type"></small></div><button class="primary" id="newTop" style="display:none;padding:9px 12px" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 9-8 2 2-8 9z"/></svg></button><button id="account12">Entrar</button><button id="chatOptions" aria-label="Opções da conversa">⋯</button></header>
 <section><div class="wrap"><div id="hero"><canvas id="sky"></canvas><div id="portrait"></div><h1></h1><p></p></div><div id="chat" aria-live="polite"></div><div class="chips"></div></div></section>
 <footer><div id="status" role="status"></div><button hidden id="onlineBar">Conectar IA</button><div style="display:flex;align-items:center;gap:8px;padding:4px 12px"><label for="reasonMode">Modo</label><select id="reasonMode" style="border-radius:10px;padding:6px;background:var(--line)"><option value="auto">Automático</option><option value="fast">Instantâneo</option><option value="think">Pensar</option><option value="search">Pesquisar</option></select><label for="localQuality" style="font-size:12px">Modelo local</label><select id="localQuality" style="max-width:110px;border-radius:10px;padding:6px"><option value="light">Leve</option><option value="strong">Avançado</option></select></div><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button type="button" id="voiceStart" aria-label="Modo de voz">◉</button><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA Beta 0.14.0 · Busca automática online. Evite dados pessoais.</small></footer></main>
