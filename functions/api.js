@@ -235,14 +235,24 @@ export async function onRequest({request:req,env}){
   const region=env.AZURE_SPEECH_REGION?.trim().toLowerCase(),key=env.AZURE_SPEECH_KEY?.trim();
   if(env.ENABLE_NEURAL_VOICE!=='true'||!key||!(/^[a-z0-9]+$/.test(region||'')))return err(503);
   if(typeof q!=='string'||!q.trim()||q.length>1000)return err(400);
+  if(!/^[!-~]+$/.test(key))return reply({error:true,detail:'A chave do Azure contém espaços ou caracteres inválidos. Confira AZURE_SPEECH_KEY no Cloudflare.'},503);
   const escaped=q.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   let r;
   try {
-   r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',redirect:'error',headers:{'User-Agent':'CaipirIA','Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:'<speak xmlns="http://www.w3.org/2001/10/synthesis" version="1.0" xml:lang="pt-BR"><voice name="pt-BR-ThalitaMultilingualNeural">'+escaped+'</voice></speak>',signal:AbortSignal.timeout(12000)});
+   r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',redirect:'manual',headers:{'User-Agent':'CaipirIA','Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:'<speak xmlns="http://www.w3.org/2001/10/synthesis" version="1.0" xml:lang="pt-BR"><voice name="pt-BR-ThalitaMultilingualNeural">'+escaped+'</voice></speak>',signal:AbortSignal.timeout(12000)});
   } catch(e) {
-   return reply({error:true,detail:e.name==='TimeoutError'?'O Azure demorou para responder.':'Falha de conexão com o Azure.'},502);
+   const reason=String(e?.message||'');
+   const hint=e?.name==='TimeoutError'||e?.name==='AbortError'?'O Azure demorou para responder.'
+    :/dns|resolve|enotfound/i.test(reason)?'Falha de DNS. Confira AZURE_SPEECH_REGION no Cloudflare.'
+    :/tls|ssl|certificate/i.test(reason)?'Falha na conexão segura (TLS) com o Azure.'
+    :/header|bytestring/i.test(reason)?'Cabeçalho inválido. Confira a chave do Azure no Cloudflare.'
+    :/redirect/i.test(reason)?'Falha de redirecionamento na chamada ao Azure.'
+    :e?.name==='TypeError'?'Falha ao enviar a solicitação ao Azure (TypeError).'
+    :'O servidor não conseguiu acessar o Azure. Confira a região do recurso Speech.';
+   return reply({error:true,detail:'Voz · '+hint},502);
   }
   if(!r.ok){
+   if(r.status>=300&&r.status<400)return reply({error:true,detail:'Azure HTTP '+r.status+' · Redirecionamento bloqueado. Confira a região do recurso Speech.'},502);
    const hint={
     400:'Confira a voz Thalita e o formato SSML.',
     401:'Confira se a chave e a região pertencem ao mesmo recurso Speech.',
