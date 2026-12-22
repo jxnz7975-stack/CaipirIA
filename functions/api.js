@@ -236,7 +236,7 @@ export async function onRequest({request:req,env}){
   if(env.ENABLE_NEURAL_VOICE!=='true'||!key||!(/^[a-z0-9]+$/.test(region||'')))return err(503);
   if(typeof q!=='string'||!q.trim()||q.length>1000)return err(400);
   const escaped=q.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-  const r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:'<speak version="1.0" xml:lang="pt-BR"><voice name="pt-BR-FranciscaNeural">'+escaped+'</voice></speak>',signal:AbortSignal.timeout(12000)});
+  const r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:'<speak version="1.0" xml:lang="pt-BR"><voice name="pt-BR-ThalitaMultilingualNeural">'+escaped+'</voice></speak>',signal:AbortSignal.timeout(12000)});
   if(!r.ok)return err(r.status===429?429:502);
   return new Response(r.body,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
  }
