@@ -30,10 +30,63 @@ async function animeCatalog19(genre){
  return unavailable?err(502):reply({results:[]})
 }
 
+async function publicData(url){
+ const res=await fetch(url,{headers:{Accept:'application/json','User-Agent':'CaipirIA/1.5 (https://caipiria.pages.dev)'},redirect:'manual',signal:AbortSignal.timeout(5500)})
+ if(!res.ok)throw Error('source')
+ return res.json()
+}
+async function forecast(city,scope){
+ if(city.length>80||!/^\p{L}[\p{L}\p{M} '.-]+$/u.test(city))return []
+ const fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ const geo=await publicData('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:city,count:8,language:'pt',format:'json'}))
+ const matches=(geo.results||[]).filter(x=>fold(x.name)===fold(city)&&x.feature_code?.startsWith('P'))
+ const loc=matches.find(x=>x.country_code==='BR')||matches[0]
+ if(!loc)return []
+ const params=new URLSearchParams({latitude:loc.latitude,longitude:loc.longitude,timezone:'auto',forecast_days:3,daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code'})
+ const url='https://api.open-meteo.com/v1/forecast?'+params
+ const data=await publicData(url),d=data.daily
+ const i=scope==='afterTomorrow'?2:scope==='tomorrow'?1:0
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'UTC'}).format(new Date(Date.now()+1000*data.utc_offset_seconds+86400000*i))
+ const idx=d.time.indexOf(date)
+ if(idx<0)return []
+ const min=d.temperature_2m_min[idx],max=d.temperature_2m_max[idx],rain=d.precipitation_probability_max?.[idx],code=d.weather_code?.[idx]
+ if(!Number.isFinite(min)||!Number.isFinite(max))return []
+ const sky=code===0?'céu limpo':code===1?'céu predominantemente limpo':code===2?'céu parcialmente nublado':code===3?'céu nublado':code>=95?'trovoadas':code===85||code===86||code>=71&&code<=77?'neve':code>=80?'pancadas de chuva':code>=61?'chuva':code>=51?'garoa':code>=45?'nevoeiro':''
+ const place=[...new Set([loc.name,loc.admin1,loc.country].filter(Boolean))].join(', ')
+ const when=['Hoje','Amanhã','Depois de amanhã'][i]+' ('+date.split('-').reverse().join('/')+')'
+ const excerpt=when+' em '+place+', a previsão é de '+(sky?sky+', com ':'')+'mínima de '+Math.round(min)+' °C e máxima de '+Math.round(max)+' °C.'+(Number.isFinite(rain)?' Probabilidade máxima de precipitação de '+Math.round(rain)+'%.':'')
+ return [{title:'Previsão para '+place+' · Open-Meteo',url,excerpt,kind:'forecast'}]
+}
+async function gameReleases(edition){
+ const rows=await Promise.allSettled([
+  (async()=>{
+   if(edition==='bedrock')return
+   const url='https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'
+   const j=await publicData(url),v=j.versions.find(x=>x.type==='release'&&x.id===j.latest.release)
+   if(!v||!/^\d+(?:\.\d+)+$/.test(v.id))return
+   return {title:'Minecraft Java · Mojang',url,kind:'release',excerpt:'Java Edition — '+v.id+', lançada em '+v.releaseTime.slice(0,10).split('-').reverse().join('/')+'.'}
+  })(),
+  (async()=>{
+   if(edition==='java')return
+   const j=await publicData('https://feedback.minecraft.net/api/v2/help_center/en-us/sections/360001186971/articles.json?sort_by=created_at&sort_order=desc&per_page=10')
+   for(const a of j.articles){
+    const version=a.title.match(/Bedrock(?: Edition)?\s*[-:]?\s*(\d+(?:\.\d+)+)/i)?.[1]
+    if(version&&!/beta|preview/i.test(a.title)&&a.html_url.startsWith('https://feedback.minecraft.net/'))
+     return {title:a.title,url:a.html_url,kind:'release',excerpt:'Bedrock Edition — '+version+(/hotfix/i.test(a.title)?' (correção emergencial)':'')+'.'}
+   }
+  })()
+ ])
+ return rows.map(r=>r.value).filter(Boolean)
+}
+
 async function search(q,recent,env,headlines=false,scope="recent",allowSerp=false,site="",topic=""){
  if(typeof q!=='string'||!q.trim()||q.length>180)return err(400)
  q=q.trim().replace(/\bstremer(s)?\b/gi,'streamer$1');if(/@|https?:\/\/|\b(?:senha|password|cpf|token|api key|chave api|telefone|cartao de credito)\b|\d{8,}|[a-z0-9_-]{32,}/i.test(q.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return err(400);recent=recent===true;headlines=headlines===true&&recent&&q.toLowerCase()==='brasil'
  if(typeof site!=='string'||site&&(site.length>120||!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(site)))return err(400)
+ if(!site&&topic==='forecast'){
+  try{return reply({results:await forecast(q,scope)})}catch{return reply({results:[],unavailable:true})}
+ }
+ if(!site&&topic==='release'&&q==='Minecraft')return reply({results:await gameReleases(scope)})
  const within=host=>!site||host===site||host.endsWith('.'+site)
  const webQuery=site?'site:'+site+' '+q:q
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
@@ -77,6 +130,8 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  const editorial=['agenciabrasil.ebc.com.br','g1.globo.com','ge.globo.com','oglobo.globo.com','bbc.com','bbc.co.uk','cnnbrasil.com.br','folha.uol.com.br','uol.com.br','estadao.com.br','canaltech.com.br','tecmundo.com.br','techtudo.com.br','ign.com','adrenaline.com.br','omelete.com.br','forbes.com.br','meioemensagem.com.br','nasa.gov','gov.br'];
  editorial.push('esa.int','un.org','unesco.org','who.int','fiocruz.br','usp.br','unicamp.br','ufmg.br','embrapa.br','ibge.gov.br','pucsp.br','olhardigital.com.br','exame.com','nexojornal.com.br','correiobraziliense.com.br','agenciasp.sp.gov.br','lance.com.br','espn.com.br','dw.com','reuters.com','apnews.com','euronews.com','nationalgeographicbrasil.com','scielo.br')
  const approvedHost=h=>editorial.some(d=>h===d||h.endsWith('.'+d));
+ // External publishers may be listed. Only known editorial hosts are fetched for metadata.
+ const publicPublisher=h=>/^(?:[a-z0-9-]+\.)+[a-z]{2,24}$/i.test(h)&&!/(?:porn|xxx|casino|cassino|betting|onlyfans|vape|cigar|gambling|sportsbook|\.bet\.|\.local$|\.internal$)/i.test(h)
  const safeEditorial=t=>!/(?:pornografia|porno|pornogr[aá]fic|cassino|apost(?:a|as|e)\b|site de apostas|vape|cigarro eletr[oô]nico|conte[uú]do adulto)/i.test(t)
  const budget=Date.now()+15000
  let limited=false,success=false,metadataTried=false
@@ -106,7 +161,7 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  if(provider.name==='noticias-rss'){
  const xml=await r.text();if(xml.length>2000000)return [];
  const field=(item,tag)=>fromXml(item.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1]);
- items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].flatMap(m=>{try{const x=m[1],src=x.match(/<source\s+[^>]*url=["']([^"']+)["'][^>]*>([\s\S]*?)<\/source>/i);if(!src)return [];const host=new URL(fromXml(src[1])).hostname;if(!approvedHost(host))return [];const link=new URL(field(x,'link'));if(link.protocol!=='https:'||!(link.hostname==='news.google.com'&&link.pathname.startsWith('/rss/articles/')||approvedHost(link.hostname)))return [];const publisher=fromXml(src[2]),title=field(x,'title').replace(' - '+publisher,'');const pub=Date.parse(field(x,'pubDate'));if(!safeEditorial(title)||!Number.isFinite(pub)||pub>Date.now()+300000||recent&&pub<Date.now()-3*86400000)return [];return [{title,url:link.href,description:'Manchete de '+publisher+'; texto integral não consultado.',pub,sourceHost:host,headlineOnly:true}]}catch{return []}});
+ items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].flatMap(m=>{try{const x=m[1],src=x.match(/<source\s+[^>]*url=["']([^"']+)["'][^>]*>([\s\S]*?)<\/source>/i);if(!src)return [];const host=new URL(fromXml(src[1])).hostname;if(!publicPublisher(host))return [];const link=new URL(field(x,'link'));if(link.protocol!=='https:'||!(link.hostname==='news.google.com'&&link.pathname.startsWith('/rss/articles/')||link.hostname===host))return [];const publisher=fromXml(src[2]),title=field(x,'title').replace(' - '+publisher,'');const pub=Date.parse(field(x,'pubDate'));if(!safeEditorial(title)||!Number.isFinite(pub)||pub>Date.now()+300000||recent&&pub<Date.now()-3*86400000)return [];return [{title,url:link.href,description:'Manchete de '+publisher+'; texto integral não consultado.',pub,sourceHost:host,headlineOnly:true}]}catch{return []}});
  }else if(provider.name==='agencia-brasil'){
  const xml=await r.text();if(xml.length>2000000)return []
  const fields=(item,tag)=>fromXml(item.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1])
@@ -140,7 +195,7 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
  const link=new URL(x.link||x.url||(x.pageid?'https://'+(provider.name==='wiki-en'?'en':'pt')+'.wikipedia.org/?curid='+Number(x.pageid):''))
  if(!/^https?:$/.test(link.protocol)||link.username||link.password||!x.title||link.href.length>1800||seen.has(link.href))continue
  if(provider.name==='agencia-brasil'&&link.hostname!=='agenciabrasil.ebc.com.br')continue
- if(provider.name==='gdelt'&&!approvedHost(link.hostname))continue
+ if(provider.name==='gdelt'&&(link.protocol!=='https:'||!publicPublisher(link.hostname)))continue
  if(!within(x.sourceHost||link.hostname))continue
  if(['brave','google','serpapi'].includes(provider.name)&&(!/^https:$/.test(link.protocol)||/(?:porn|xxx|casino|cassino|betting|onlyfans|vape|cigar|gambling|sportsbook)/i.test(link.hostname)))continue
  const title=fromXml(x.title).slice(0,145)
@@ -182,7 +237,7 @@ async function search(q,recent,env,headlines=false,scope="recent",allowSerp=fals
   if(!batch.length)continue
   pool.push(...(await Promise.all(batch.map(collect))).flat())
   const useful=pool.filter(x=>headlines?x.publishedAt:!x.headlineOnly&&x.excerpt)
-  if((useful.length>=2&&new Set(useful.map(family)).size>=2)||(pool.length&&recent&&!headlines)||(useful.length&&batch!==first))break
+  if((useful.length>=2&&new Set(useful.map(family)).size>=2)||(useful.length&&batch!==first))break
   if(useful.length&&pool.some(x=>family(x)!==family(useful[0])))break
  }
  const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'})
@@ -236,7 +291,7 @@ export async function onRequest({request:req,env}){
  if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return err(403)
  try{
  const {action,ownerName,email,code,q,recent,page,id,premium,headlines,catalog,genre,scope,site,topic,messages,mode}=await body20(req)
- if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,env,headlines,scope,await founderSearch24(req,env),site,topic)}
+ if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,env,headlines,scope,topic==='forecast'||topic==='release'||headlines?false:await founderSearch24(req,env),site,topic)}
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
  const auth=async(path,body,bearer=anon,method=body?'POST':'GET')=>{
