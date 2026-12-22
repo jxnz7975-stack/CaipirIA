@@ -188,7 +188,7 @@ async function founderSearch24(req,env){
 export async function onRequest({request:req,env}){
  if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return err(403)
  try{
- const {action,email,code,q,voiceRate,recent,page,id,premium,headlines,catalog,genre,scope,messages,mode}=await body20(req)
+ const {action,email,code,q,recent,page,id,premium,headlines,catalog,genre,scope,messages,mode}=await body20(req)
  if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,env,headlines,scope,await founderSearch24(req,env))}
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
@@ -236,13 +236,10 @@ export async function onRequest({request:req,env}){
   if(env.ENABLE_NEURAL_VOICE!=='true'||!key||!(/^[a-z0-9]+$/.test(region||'')))return err(503);
   if(typeof q!=='string'||!q.trim()||q.length>1000)return err(400);
   if(!/^[!-~]+$/.test(key))return reply({error:true,detail:'A chave do Azure contém espaços ou caracteres inválidos. Confira AZURE_SPEECH_KEY no Cloudflare.'},503);
-  const speed=Number.isFinite(voiceRate)?Math.max(0.7,Math.min(1.3,voiceRate)):1.15;
-  const percent=Math.round(speed*100)-100;
-  const rate=(percent>=0?'+':'')+percent+'%';
   const escaped=q.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
   let r;
   try {
-   r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',redirect:'manual',headers:{'User-Agent':'CaipirIA','Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-96kbitrate-mono-mp3'},body:'<speak xmlns="http://www.w3.org/2001/10/synthesis" version="1.0" xml:lang="pt-BR"><voice name="pt-BR-ThalitaMultilingualNeural"><prosody rate="'+rate+'">'+escaped+'</prosody></voice></speak>',signal:AbortSignal.timeout(12000)});
+   r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',redirect:'manual',headers:{'User-Agent':'CaipirIA','Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-96kbitrate-mono-mp3'},body:'<speak xmlns="http://www.w3.org/2001/10/synthesis" version="1.0" xml:lang="pt-BR"><voice name="pt-BR-ThalitaMultilingualNeural"><prosody rate="+10%">'+escaped+'</prosody></voice></speak>',signal:AbortSignal.timeout(12000)});
   } catch(e) {
    const reason=String(e?.message||'');
    const hint=e?.name==='TimeoutError'||e?.name==='AbortError'?'O Azure demorou para responder.'
