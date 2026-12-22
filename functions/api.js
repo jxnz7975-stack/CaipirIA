@@ -97,5 +97,11 @@ export async function onRequest({request:req,env}){
  return reply({ok:true})
  }
  return err(400)
- }catch(e){return err([400,401,403,422,429].includes(e.status)?e.status:502)}
+ }catch(e){
+  console.error("Falha na API", {
+    status: e.status || 502,
+    tipo: e.name || "AuthError"
+  });
+  return err([400,401,403,422,429].includes(e.status)?e.status:502);
+ }
 }
