@@ -85,7 +85,7 @@ addEventListener('DOMContentLoaded',async()=>{
  const top=node('div','',box);top.className='auth-top'
  const brand=node('div','',top);brand.className='auth-wordmark'
  const mark=node('span','C',brand);mark.className='auth-mark'
- node('span','Caipir-IA',brand)
+ node('span','CaipirIA',brand)
  const close=node('button','×',top);close.className='close12';close.ariaLabel='Fechar';close.onclick=()=>{box.close();view++}
  panel=node('div','',box);panel.className='auth-panel'
  const heading=node('h2',title==='Entrar ou criar conta'?'Sua próxima conversa começa aqui.':title);heading.id='authHeading12'
@@ -153,7 +153,7 @@ addEventListener('DOMContentLoaded',async()=>{
  node('p','Sessão conectada',profile).className='account-session'
  const details=node('details','');details.className='account-details';node('summary','Informações da conta',details);node('small','ID da conta',details);node('p',me.id,details)
  if(me.cloud){
- node('p','modelos gratuitos disponíveis no Free. A cota é compartilhada entre contas.')
+ node('p','Modelos gratuitos disponíveis no Free. A cota é compartilhada entre contas.')
  action('Rever permissão da IA na nuvem',()=>{
  cloudChoice25='';try{localStorage.removeItem('caipir-cloud25:'+localProfile)}catch{}
  box.querySelector('.notice').textContent=cloudAllowed25()?'IA na nuvem autorizada.':'IA local selecionada.'
@@ -285,7 +285,7 @@ addEventListener('DOMContentLoaded',async()=>{
 <section><div class="wrap"><div id="hero"><canvas id="sky"></canvas><div id="portrait"></div><h1></h1><p></p></div><div id="chat" aria-live="polite"></div><div class="chips"></div></div></section>
 <footer><div id="status" role="status"></div><button hidden id="onlineBar">Conectar IA</button><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button type="button" id="voiceStart" aria-label="Modo de voz">◉</button><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA 1.5 Thalita Voice · Pesquisa online automática · Evite dados pessoais.</small></footer></main>
 <dialog id="messageMenu"><h3>Opções da resposta</h3><div id="messageMenuItems"></div><form method="dialog"><button>Fechar</button></form></dialog><dialog id="editor"><form id="settings"><h2 tabindex="-1" autofocus></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Versão:</b> 1.5 Thalita Voice<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (automático) e Plus (Puter).</p><small>A CaipirIA utiliza modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Automático</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small><p><small>Free usa a nuvem com autorização ou o aparelho. Plus: utiliza créditos Puter e pode gerar custos. Confira os limites da sua conta antes de ativar.</small></p></details><details><summary>Aparência e acessibilidade</summary><label>Tema<select id="themeChoice"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></details><details><summary>Comparar planos</summary><p>Free usa a nuvem com autorização e cota disponível. A alternativa local exige WebGPU e download inicial. Plus: modelo remoto via Puter, sujeito aos limites e custos da conta. Não há assinatura própria da CaipirIA.</p></details><details><summary>Personalização e memória</summary><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="2400" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label></details><div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div><button type="button" id="clearMemory">Apagar memória do perfil</button></form></dialog>
-<dialog id="voiceDialog"><h2>Conversa por voz</h2><div id="voiceOrb">◉</div><p id="voiceState" role="status">Pronto</p><p id="voiceText"></p><small>O reconhecimento de voz pode usar serviços do navegador.</small><button id="voiceListen">Falar / interromper</button><button id="voiceEnd">Encerrar</button></dialog><dialog id="help">
+<dialog id="voiceDialog"><h2>Conversa por voz</h2><div id="voiceOrb">◉</div><p id="voiceState" role="status">Pronto</p><p id="voiceText"></p><small>O reconhecimento de voz pode usar serviços do navegador.</small><button id="voiceListen">Falar agora</button><button id="voiceEnd">Encerrar</button></dialog><dialog id="help">
 <h2>CaipirIA Online</h2>
 <p id="connection">Conecte sua conta Puter para usar a IA pela internet.</p>
 <p>A cada envio, o Puter e o provedor da IA recebem sua mensagem, as instruções e a memória deste perfil, além de até 32 mensagens recentes deste chat. Não inclua senhas ou dados sensíveis.</p>
@@ -1014,7 +1014,7 @@ function speechParts(text){
  return parts;
 }
 function spokenText(text){return String(text).replace(/```[\s\S]*?```/g,' Trecho de código disponível no chat. ').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/\[\d+\]/g,'').replace(/\p{Regional_Indicator}|\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\uFE0F\uFE0E\u200D\u20E3]/gu,'').replace(/[*#`_~|]/g,'').replace(/([\p{L}\d]) *\n+/gu,'$1. ').replace(/\s+/g,' ').trim()}
-function voicePhase(text,phase){voiceState.textContent=text;voiceDialog.dataset.phase=phase}
+function voicePhase(text,phase){voiceState.textContent=text;voiceDialog.dataset.phase=phase;$('#voiceListen').lastChild.textContent=phase==='speak'||phase==='think'?'Interromper':phase==='listen'?'Reiniciar':'Falar agora'}
 function nextListen(){clearTimeout(voiceTimer);voiceTimer=setTimeout(listenVoice,450)}
 function listenVoice(){if(!voiceActive||busy||batch19||listening||window.speechSynthesis?.speaking)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voicePhase('Microfone indisponível neste navegador.','idle');return}const r=recognition=new R();const epoch=voiceEpoch;let received=false,failed=false;listening=true;r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=3;r.onstart=()=>{if(epoch===voiceEpoch)voicePhase('Ouvindo…','listen')};r.onend=()=>{if(recognition!==r)return;listening=false;if(voiceActive&&epoch===voiceEpoch&&!received&&!failed){voicePhase('Sua vez','idle');nextListen()}};r.onerror=e=>{failed=true;if(epoch===voiceEpoch)voicePhase('Microfone: '+e.error+'. Toque para tentar novamente.','idle')};r.onresult=e=>{if(epoch!==voiceEpoch||!voiceActive||received)return;received=true;const t=Array.from(e.results).map(x=>x[0].transcript).join(' ').trim();if(!t){nextListen();return;}$('#voiceText').textContent=t;voicePhase('Pensando…','think');draft.value=t;$('#composer').requestSubmit()};try{r.start()}catch{listening=false;voicePhase('Toque para iniciar o microfone.','idle')}}
 let neuralAudio=null, neuralAbort=null, neuralURL=null;
@@ -1064,7 +1064,7 @@ async function voiceReply(answer){
 function localVoiceReply(answer){if(!voiceActive||batch19)return;$('#voiceText').textContent=spokenText(answer);voicePhase('Respondendo…','speak');if(!window.speechSynthesis){voicePhase('Áudio indisponível.','idle');return}const epoch=++voiceEpoch;try{recognition?.abort()}catch{} recognition=null;listening=false;const text=spokenText(answer);if(!text){voicePhase('Sua vez','idle');nextListen();return}const chunks=text.match(/[^.!?;]+[.!?;]*/g)||[text];const parts=chunks.flatMap(x=>x.match(/.{1,180}(?:\s|$)|\S{1,180}/g)||[x]).map(x=>x.trim()).filter(Boolean);let i=0;const speakNext=()=>{if(!voiceActive||epoch!==voiceEpoch)return;if(i>=parts.length){voicePhase('Sua vez','idle');nextListen();return;}const u=new SpeechSynthesisUtterance(parts[i++]);u.lang='pt-BR';applyVoicePrefs(u);u.onend=speakNext;u.onerror=()=>{if(voiceActive&&epoch===voiceEpoch)voicePhase('Áudio indisponível. Toque para falar.','idle')};speechSynthesis.speak(u)};speechSynthesis.cancel();speakNext()}
 
 function endVoice(){cancelNeural();voiceActive=false;++voiceEpoch;clearTimeout(voiceTimer);try{recognition?.abort();window.speechSynthesis?.cancel()}catch{} recognition=null;listening=false;if(voiceDialog.open)voiceDialog.close()}
-$('#voiceStart').onclick=()=>{voiceActive=true;voiceDialog.showModal();listenVoice()};$('#voiceListen').onclick=()=>{cancelNeural();++voiceEpoch;clearTimeout(voiceTimer);try{recognition?.abort();window.speechSynthesis?.cancel()}catch{} recognition=null;listening=false;if(busy)stop('Resposta interrompida.');voicePhase('Sua vez','idle');nextListen()};$('#voiceEnd').onclick=endVoice;voiceDialog.onclose=endVoice;
+$('#voiceStart').onclick=()=>{voiceActive=true;$('#voiceText').textContent='';voicePhase('Preparando microfone…','idle');voiceDialog.showModal();listenVoice()};$('#voiceListen').onclick=()=>{cancelNeural();++voiceEpoch;clearTimeout(voiceTimer);try{recognition?.abort();window.speechSynthesis?.cancel()}catch{} recognition=null;listening=false;if(busy)stop('Resposta interrompida.');voicePhase('Sua vez','idle');nextListen()};$('#voiceEnd').onclick=endVoice;voiceDialog.onclose=endVoice;
 state();render();if(mode==='plus'&&validSite())loadSDK();window.addEventListener('focus',state);
 
 function rateAnswer(txt,rating){try{let a=JSON.parse(localStorage.getItem('caipiria-feedback')||'[]');a.push({rating,date:Date.now()});localStorage.setItem('caipiria-feedback',JSON.stringify(a.slice(-100)));statusNode.textContent='Avaliação salva neste aparelho.'}catch{statusNode.textContent='Não foi possível salvar a avaliação.'}}
@@ -1090,11 +1090,11 @@ group('Armazenamento',btn('Consultar armazenamento local',async()=>{let x=await 
 $('#chatOptions').onclick=()=>{
  const a=cur()
  $('#conversationTitle').textContent=a.log[0]?.content?.slice(0,80)||'Conversa atual'
- menu.querySelector('[data-act=pin]').textContent=a.pinned?'Desafixar':'Fixar'
+ menu.querySelector('[data-act=pin] span').textContent=a.pinned?'Desafixar':'Fixar'
  for(const b of menu.querySelectorAll('button'))b.disabled=!a.log.length&&!b.closest('form')&&!['new'].includes(b.dataset.act)&&!['projectBrowse','allChats'].includes(b.id)
  menu.showModal();menu.scrollTop=0
 };
-menu.addEventListener('click',async e=>{let act=e.target.dataset.act;if(!act)return;menu.close();if(busy)return alert('Aguarde a resposta terminar.');let a=cur();if(act==='new')switchThread(-1);if(act==='share'){let text=a.log.map(m=>(m.role==='user'?'Você':'CaipirIA')+': '+m.content).join('\n\n');if(!text)return;if(!confirm('Compartilhar o conteúdo desta conversa?'))return;try{if(navigator.share)await navigator.share({title:'CaipirIA',text});else{await navigator.clipboard.writeText(text);alert('Conversa copiada.')}}catch(err){if(err.name!=='AbortError')alert('Não foi possível compartilhar. Use a opção de exportar TXT.')}}if(act==='search'){let q=prompt('Buscar nesta conversa');if(q){let hits=[...document.querySelectorAll('#chat .bubble')].filter(b=>foldMenu(b.textContent).includes(foldMenu(q)));if(hits.length){hits[0].scrollIntoView({block:'center'});hits[0].animate([{background:'#777'},{background:'transparent'}],1800)}else alert('Nenhuma ocorrência nas mensagens exibidas.')}}if(act==='delete'&&confirm('Excluir esta conversa deste aparelho?')){a.log=[];a.draft='';a.project='';a.pinned=false;save();render()}if(act==='pin'){a.pinned=!a.pinned;save();drawChats();return}if(act==='archive'){if(!a.log.length)return;let t={log:a.log,draft:draft.value,project:a.project,pinned:false,archived:true};((a.threads||(a.threads=[]))).unshift(t);a.log=[];a.draft='';a.project='';a.pinned=false;save();render()}});group('Conversas arquivadas',btn('Ver conversas arquivadas',()=>{let a=cur(),ts=a.threads||[];let d=el('dialog');d.append(el('h3','','Arquivadas'));if(!ts.some(t=>t.archived))d.append(para('Nenhuma conversa arquivada.'));ts.forEach((t,i)=>{if(t.archived)d.append(btn(t.log[0]?.content||'Conversa',()=>{t.archived=false;save();d.close();d.remove();$('#editor').close();switchThread(i)}))});d.append(btn('Fechar',()=>{d.close();d.remove()}));document.body.append(d);d.showModal()}));})();
+menu.addEventListener('click',async e=>{let act=e.target.closest("button")?.dataset.act;if(!act)return;menu.close();if(busy)return alert('Aguarde a resposta terminar.');let a=cur();if(act==='new')switchThread(-1);if(act==='share'){let text=a.log.map(m=>(m.role==='user'?'Você':'CaipirIA')+': '+m.content).join('\n\n');if(!text)return;if(!confirm('Compartilhar o conteúdo desta conversa?'))return;try{if(navigator.share)await navigator.share({title:'CaipirIA',text});else{await navigator.clipboard.writeText(text);alert('Conversa copiada.')}}catch(err){if(err.name!=='AbortError')alert('Não foi possível compartilhar. Use a opção de exportar TXT.')}}if(act==='search'){let q=prompt('Buscar nesta conversa');if(q){let hits=[...document.querySelectorAll('#chat .bubble')].filter(b=>foldMenu(b.textContent).includes(foldMenu(q)));if(hits.length){hits[0].scrollIntoView({block:'center'});hits[0].animate([{background:'#777'},{background:'transparent'}],1800)}else alert('Nenhuma ocorrência nas mensagens exibidas.')}}if(act==='delete'&&confirm('Excluir esta conversa deste aparelho?')){a.log=[];a.draft='';a.project='';a.pinned=false;save();render()}if(act==='pin'){a.pinned=!a.pinned;save();drawChats();return}if(act==='archive'){if(!a.log.length)return;let t={log:a.log,draft:draft.value,project:a.project,pinned:false,archived:true};((a.threads||(a.threads=[]))).unshift(t);a.log=[];a.draft='';a.project='';a.pinned=false;save();render()}});group('Conversas arquivadas',btn('Ver conversas arquivadas',()=>{let a=cur(),ts=a.threads||[];let d=el('dialog');d.append(el('h3','','Arquivadas'));if(!ts.some(t=>t.archived))d.append(para('Nenhuma conversa arquivada.'));ts.forEach((t,i)=>{if(t.archived)d.append(btn(t.log[0]?.content||'Conversa',()=>{t.archived=false;save();d.close();d.remove();$('#editor').close();switchThread(i)}))});d.append(btn('Fechar',()=>{d.close();d.remove()}));document.body.append(d);d.showModal()}));})();
 </script><style>#attachLocal{font-size:25px;padding:6px}#projectBadge{font-size:12px;color:#aaa;padding:4px 12px}#localTools label{margin-top:12px}</style><script>
 function applyVoicePrefs(u){u.rate=1.10;u.pitch=1.0;const name=localStorage.getItem('caipiria-voice');const voices=speechSynthesis.getVoices();const pt=voices.filter(v=>/^pt[-_]BR/i.test(v.lang));const score=v=> (/natural|neural|premium|enhanced/i.test(v.name)?12:0)+(/female|feminina|luciana|francisca|maria|helena|google português/i.test(v.name)?8:0)+(!v.localService?2:0);const v=pt.find(v=>v.name===name)||pt.sort((a,b)=>score(b)-score(a))[0];if(v)u.voice=v;}
 (()=>{
@@ -1307,3 +1307,214 @@ aside #edit{width:100%;text-align:left;font-weight:600}
 #conversationMenu .chatGroup button:last-child:nth-child(even){grid-column:1/-1}
 @media(max-width:360px){#quickChats button{padding:8px 6px;font-size:13px}}
 </style>
+<script>
+(()=>{
+const glyphs={
+ wave:'M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4',
+ mic:'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',
+ hang:'M2 12Q12 3 22 12v4l-5 1-1-4q-4-2-8 0l-1 4-5-1z',
+ new:'M12 5v14M5 12h14',find:'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
+ pin:'M14 3l7 7-3 1-4 5-1 4-9-9 4-1 5-4zM8 16l-5 5',
+ copy:'M8 9h12v12H8zM4 15V4h11',assign:'M3 6h7l2 2h9v12H3zM9 14h6m-3-3v6',
+ projects:'M3 6h7l2 2h9v12H3zM3 11h18',archive:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
+ all:'M3 5h17M3 10h6M3 15h4M19 18l3 3M20 15a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0',
+ share:'M9 8l4-5 4 5M13 3v12M5 11H3v10h18V11h-2',txt:'M6 3h9l4 4v14H6zM10 12h5M10 16h5',
+ print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z',
+ del:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+ cloud:'M7 18a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 1 1 0 8z',
+ person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+ crown:'M3 7l5 4 4-7 4 7 5-4-2 11H5zM6 21h12',
+ theme:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3v18',
+ logout:'M10 4H4v16h6M10 12h11M17 8l4 4-4 4',
+ close:'M6 6l12 12M6 18 18 6'
+}
+function icon(k){
+ const n=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ n.setAttribute('viewBox','0 0 24 24');n.setAttribute('aria-hidden','true');n.classList.add('hudGlyph')
+ const path=document.createElementNS(n.namespaceURI,'path');path.setAttribute('d',glyphs[k]);n.append(path);return n
+}
+const menu=$('#conversationMenu')
+for(const [i,b] of [...menu.querySelectorAll('button')].entries()){
+ const key=['new','find','pin','copy','assign','projects','archive','all','share','txt','print','del','close'][i]
+ if(key==='pin'){const label=el('span','',b.textContent);b.replaceChildren(label)}
+ b.prepend(icon(key))
+}
+menu.setAttribute('aria-labelledby','conversationTitle')
+const account=$('#dialog12')
+new MutationObserver(()=>{
+ for(const b of account.querySelectorAll('.account-modern .auth-panel > button')){
+  if(b.querySelector('svg'))continue
+  const k=[['permissão','cloud'],['Nome privado','person'],['Gerenciar contas','crown'],['tema dourado','theme'],['Sair da conta','logout']].find(([label])=>b.textContent.includes(label))
+  if(k)b.prepend(icon(k[1]))
+ }
+}).observe(account,{subtree:true,childList:true})
+const orb=$('#voiceOrb'),dlg=$('#voiceDialog')
+dlg.setAttribute('aria-label','Conversa por voz')
+orb.setAttribute('aria-hidden','true')
+orb.replaceChildren()
+const ball=el('div','orbGlass'),ring=el('div','hudTicks')
+orb.append(ring,ball)
+const paths=[]
+for(let i=0;i<35;i++){
+ let d=''
+ for(let x=0;x<=240;x+=3){
+  const u=(x-120)/120
+  const y=120+(i-17)*2.1+Math.sin(u*4+i*.092)*34*Math.cos(u*1.65)+Math.sin(u*6-i*.09)*12
+  d+=(x?'L':'M')+x+' '+y.toFixed(1)
+ }
+ paths.push('<path d="'+d+'" opacity="'+(.33+.6*Math.sin(Math.PI*i/35))+'"/>')
+}
+ball.innerHTML='<svg viewBox="0 0 240 240" fill="none" stroke="url(#aurora)" stroke-width="1.1"><defs><linearGradient id="aurora"><stop stop-color="#42e8ff"/><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="#ff9bde"/></linearGradient></defs>'+paths.join('')+'</svg>'
+const bar=el('div','voiceDock')
+bar.append($('#voiceListen'),$('#voiceEnd'));dlg.append(bar)
+$('#voiceEnd').prepend(icon('hang'));$('#voiceListen').prepend(icon('mic'))
+$('#voiceStart').replaceChildren(icon('wave'))
+dlg.querySelector('h2').prepend(icon('wave'))
+const badge=el('div','voiceBrand','CaipirIA');dlg.prepend(badge)
+const wave=el('div','voiceMeter');wave.setAttribute('aria-hidden','true')
+for(let i=0;i<19;i++){let line=el('i');line.style.setProperty('--peak',(5+Math.abs(Math.cos(i*1.3))*18)+'px');line.style.animationDelay=-i*.122+'s';wave.append(line)}
+$('#voiceState').after(wave)
+$('#evolutionBar label').textContent='Modelo'
+$('#evolutionBar').prepend(icon('theme'))
+$('#note').textContent='Confira informações importantes e evite dados pessoais.'
+})()
+</script>
+<style>
+body{--deep:#0c0e17;--plate:#171b29;--stroke:#ffffff19;--bright:#a8f1e3;--halo:#8079ff;--softText:#acb2c9;--paper:#f2f4ff}
+body.gold12{--bright:#ffdb92;--halo:#d69d40}
+.light body{--deep:#f6f7fc;--plate:#fff;--stroke:#30335920;--softText:#565d77;--bright:#265d67;--halo:#6151ba;--paper:#171d31}
+.light body.gold12{--bright:#81470d;--halo:#cd872a}
+svg.hudGlyph{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+html body main,html body main header,html body main footer,html body main section{background:var(--deep)!important;color:var(--paper)!important}
+html body main header{padding:9px max(8px,3%);border-bottom:1px solid var(--stroke);gap:5px}
+header #title{letter-spacing:-.55px;font-size:clamp(16px,4.9vw,20px);color:var(--bright)}
+header #account12{color:var(--bright);background:color-mix(in srgb,var(--bright) 10%,transparent);border:1px solid color-mix(in srgb,var(--bright) 28%,transparent);font-weight:650;min-height:36px;font-size:13px;padding:7px 11px}
+header #chatOptions{margin:0;padding:0}
+header #menu,header #newTop,header #chatOptions{color:var(--paper);min-width:40px;justify-content:center;align-items:center}
+html body main section{background:radial-gradient(ellipse 85% 290px at 52% -100px,color-mix(in srgb,var(--halo) 12%,transparent),transparent),var(--deep)!important}
+main .wrap,main footer{width:min(92%,770px)}
+#chat:empty::before{margin-top:clamp(40px,17dvh,170px);padding-top:88px;background:radial-gradient(ellipse 25px 22px at 49% 19px,#fff9,transparent),radial-gradient(circle at 50% 34px,#bdfff9 1px,#86b6ff 15px,#7954ce 29px,transparent 31px),radial-gradient(ellipse 74px 56px at 50% 35px,#897aff4d,transparent);font-weight:650;letter-spacing:-1px}
+#chat:empty+.chips{gap:9px;max-width:490px}
+#chat:empty+.chips button{background:var(--plate);color:var(--paper);border:1px solid var(--stroke);padding:11px 15px;border-radius:16px;font-size:14px}
+#chat .msg{margin:23px 0}
+#chat .msg:not(.me) .bubble:before{content:'✦  CaipirIA';display:block;color:var(--bright);font-size:13px;font-weight:680;letter-spacing:.15px;margin-bottom:6px;white-space:pre}
+#chat .msg:not(.me) .bubble{line-height:1.63;color:var(--paper)}
+html body #chat .me .bubble{background:linear-gradient(120deg,color-mix(in srgb,var(--halo) 23%,var(--plate)),var(--plate))!important;color:var(--paper)!important;border:1px solid color-mix(in srgb,var(--halo) 28%,transparent);border-radius:22px 22px 6px 22px;padding:11px 16px}
+#chat .answerTools button{font-size:12px;color:var(--softText)}
+main footer{padding:4px 0 max(9px,env(safe-area-inset-bottom))}
+main #status,main #note{color:var(--softText);font-size:11px;line-height:1.4}
+main #note{margin:8px auto 0;text-align:center}
+#evolutionBar{font-size:12px;color:var(--softText);padding:6px 5px;gap:6px}
+#evolutionBar svg{width:15px;color:var(--bright)}
+html body #evolutionBar #evolutionMode{background:transparent!important;color:var(--paper)!important;border:0;padding:6px 3px;font-size:13px}
+#evolutionMode option{background:var(--plate)}
+html body main #composer{background:var(--plate)!important;border:1px solid color-mix(in srgb,var(--halo) 32%,var(--stroke));padding:7px;gap:4px;border-radius:25px;box-shadow:0 5px 26px #0002}
+html body main #composer:focus-within{border-color:var(--bright)}
+html body main #draft{background:none!important;color:var(--paper)!important;font-size:16px;line-height:23px}
+#draft::placeholder{color:var(--softText);font-size:14px}
+#composer #attachLocal,#composer #voiceStart,#composer #send{display:grid;place-items:center;min-width:42px;height:42px;padding:0;margin:0;border-radius:50%;flex:none}
+#composer #voiceStart{background:color-mix(in srgb,var(--halo) 20%,transparent);color:var(--bright)}
+#composer #voiceStart svg{width:24px;height:24px;stroke-width:2.3}
+#composer #send{background:var(--bright);color:var(--deep)}
+dialog::backdrop{background:#020410a6;backdrop-filter:blur(5px)}
+html body #conversationMenu{position:fixed;inset:0 0 0 auto;margin:0;max-height:none;height:100dvh;width:min(85vw,360px);padding:0 15px max(12px,env(safe-area-inset-bottom));border-radius:24px 0 0 24px;overflow:auto;color:var(--paper)!important;background:linear-gradient(145deg,color-mix(in srgb,var(--halo) 14%,var(--deep)),var(--deep) 35%)!important;border:1px solid var(--stroke)}
+#conversationMenu[open]{animation:sideHud .22s ease-out}
+@keyframes sideHud{from{transform:translateX(70px);opacity:0}}
+#conversationMenu #conversationTitle{font-size:18px;letter-spacing:-.4px;padding:20px 4px 14px;border-bottom:1px solid var(--stroke)}
+#conversationTitle:before{display:block;content:'CAIPIRIA   /   CHAT';font-size:10px;color:var(--bright);letter-spacing:2px;margin-bottom:6px}
+#conversationMenu .chatGroup{display:flex;flex-direction:column;gap:2px;margin:15px 0}
+#conversationMenu .chatGroup strong{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--softText);margin:0 6px 6px}
+#conversationMenu button{display:flex;align-items:center;justify-content:start;gap:13px;padding:9px 12px;font-size:14px;color:var(--paper);min-height:44px;border-radius:9px;border:1px solid transparent;background:transparent}
+#conversationMenu .chatGroup button svg{color:var(--bright)}
+#conversationMenu .chatGroup button:first-of-type{background:var(--plate);border:1px solid var(--stroke)}
+#conversationMenu button:not(:disabled):is(:hover,:active,:focus-visible){background:color-mix(in srgb,var(--halo) 18%,var(--plate))}
+#conversationMenu button.danger{color:#ff979c;background:#eb506012}
+.light #conversationMenu button.danger{color:#9e2c31}
+#conversationMenu form{position:sticky;bottom:0;padding-top:6px;background:var(--deep)}
+#conversationMenu form button{justify-content:center;background:var(--plate);border:1px solid var(--stroke)}
+html body #dialog12.auth-modern{background:var(--deep)!important;color:var(--paper)!important;border-color:var(--stroke);border-radius:26px;max-height:94dvh}
+html body #dialog12.auth-modern .auth-top{padding:14px 20px;background:var(--deep)!important;color:var(--paper)!important;border-bottom:1px solid var(--stroke)}
+#dialog12.auth-modern .auth-mark{background:var(--bright);color:var(--deep);border-radius:12px}
+#dialog12.auth-modern .auth-panel{padding:20px}
+#dialog12.account-modern .auth-panel h2{font-size:23px;margin:0 0 14px;letter-spacing:-.6px;color:var(--paper)!important}
+html body #dialog12 .account-profile{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr);gap:6px 13px;text-align:left;padding:22px 15px;overflow:hidden;background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--halo) 36%,transparent),transparent 75%),repeating-linear-gradient(120deg,#ffffff05 0 1px,transparent 1px 13px),var(--plate)!important;color:var(--paper)!important;border:1px solid color-mix(in srgb,var(--halo) 40%,transparent);border-radius:19px}
+#dialog12 .account-profile .account-avatar{grid-row:1/4;width:56px;height:56px;font-size:22px;box-shadow:0 0 0 4px #ffffff18;background:var(--bright);color:var(--deep)}
+#dialog12 .account-profile strong{font-size:14px;overflow-wrap:anywhere}
+html body #dialog12 .account-profile .account-badge{color:var(--bright);background:transparent;padding:0;font-weight:650}
+html body #dialog12 .account-profile .account-session{margin:0;font-size:12px;color:var(--softText)}
+#dialog12 .account-session:before{content:'●';color:#42cf9e;margin-right:6px}
+#dialog12.account-modern .account-details{border-color:var(--stroke);margin:12px 0;padding:13px;overflow-wrap:anywhere}
+#dialog12.account-modern .auth-panel>p{font-size:13px;color:var(--softText);line-height:1.5}
+html body #dialog12.account-modern .auth-panel>button:has(svg){display:flex;justify-content:start;align-items:center;text-align:left;gap:12px;padding:13px 14px;min-height:49px;font-size:14px;font-weight:550;background:var(--plate)!important;color:var(--paper)!important;border:1px solid var(--stroke);border-radius:14px;margin:8px 0}
+#dialog12 .auth-panel>button svg{color:var(--bright)}
+html body #dialog12.account-modern .auth-panel>button.account-logout:has(svg){color:#ff888b!important;background:#ed697912!important}
+#dialog12 .account-logout svg{color:inherit!important}
+html.light body #dialog12.account-modern .auth-panel>button.account-logout:has(svg){color:#96202d!important}
+@media(max-width:540px){html body #dialog12.auth-modern{margin:0;max-height:100dvh;height:100dvh;border:0;border-radius:0}}
+html body #voiceDialog[open]{--aura:154,142,255;display:flex;align-items:center;justify-content:flex-start;padding:clamp(14px,4vh,42px) 16px max(18px,4dvh);gap:9px;background:radial-gradient(ellipse at 50% 36%,rgba(var(--aura),.18),transparent 54%),linear-gradient(#0d1021,#070913)!important;color:white!important}
+html body #voiceDialog[data-phase=listen]{--aura:89,234,222}
+html body #voiceDialog[data-phase=speak]{--aura:195,136,255}
+html body #voiceDialog[data-phase=think]{--aura:255,197,116}
+#voiceDialog .voiceBrand{font-size:12px;text-transform:uppercase;letter-spacing:3px;font-weight:700;color:rgb(var(--aura))}
+#voiceDialog h2{display:flex;align-items:center;gap:8px;justify-content:center;font-size:20px;letter-spacing:-.6px;margin:0 0 auto;color:white!important}
+#voiceDialog h2 svg{color:rgb(var(--aura))}
+html body #voiceDialog #voiceOrb{position:relative;display:grid;place-items:center;width:min(76vw,36dvh,345px);height:auto;aspect-ratio:1;margin:20px auto 11px;background:none;animation:none}
+.hudTicks,.orbGlass,.orbGlass:before,#voiceOrb:before,#voiceOrb:after{position:absolute;inset:0;border-radius:50%;content:''}
+#voiceOrb .hudTicks{background:repeating-conic-gradient(rgba(var(--aura),.72) 0 .55deg,transparent .6deg 4deg);mask:radial-gradient(closest-side,transparent 93%,black 94%);animation:turnOrb 54s linear infinite}
+#voiceOrb:before{inset:10%;box-shadow:0 0 40px rgba(var(--aura),.4),0 0 88px rgba(var(--aura),.18)}
+#voiceOrb:after{inset:6%;border:1px solid rgba(var(--aura),.25);border-top-color:rgb(var(--aura));border-bottom-color:rgb(var(--aura));animation:turnOrb 10s linear infinite}
+#voiceOrb .orbGlass{inset:12%;overflow:hidden;background:radial-gradient(ellipse at 37% 5%,#ffffffbb,transparent 34%),radial-gradient(ellipse at 45% 25%,rgba(var(--aura),.95),transparent 63%),radial-gradient(ellipse at 80% 80%,#8f47e7,transparent 64%),#101546;box-shadow:inset 0 0 3px white,inset 0 -10px 25px #201968}
+.orbGlass:before{inset:-20%;background:conic-gradient(transparent 10%,#23dceeb0,transparent 40%,#fb8ff780,transparent 75%);filter:blur(12px);animation:turnOrb 8s infinite linear}
+.orbGlass svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px #b4fffb);animation:driftWave 3s ease-in-out infinite alternate}
+[data-phase=speak] .orbGlass svg{animation-duration:.65s}
+[data-phase=think] #voiceOrb:after{animation-duration:1.6s}
+[data-phase=listen] .orbGlass{animation:voicePulse 3s ease-in-out infinite}
+@keyframes turnOrb{to{transform:rotate(360deg)}}
+@keyframes driftWave{from{transform:rotate(-16deg) scale(1.2,.78)}to{transform:rotate(7deg) scale(1.2,1.55)}}
+#voiceDialog #voiceState{font-size:clamp(18px,3vh,26px);max-width:520px;margin:0;font-weight:600;letter-spacing:-.5px;color:#f6f7ff!important}
+#voiceDialog #voiceText{margin:0;color:#ced3ed!important;line-height:1.5;max-height:15dvh;overflow:auto;flex:none}
+.voiceMeter{display:flex;gap:4px;height:26px;align-items:center;flex:none}
+.voiceMeter i{width:3px;height:4px;border-radius:3px;background:rgb(var(--aura))}
+#voiceDialog:not([data-phase=idle]) .voiceMeter i{animation:meterPulse .66s ease-in-out infinite alternate}
+@keyframes meterPulse{to{height:var(--peak)}}
+#voiceDialog small{margin:auto 0 8px;font-size:12px;max-width:300px;color:#a7aec9!important}
+.voiceDock{width:min(100%,400px);display:flex;gap:12px}
+html body #voiceDialog .voiceDock button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:55px;padding:10px 5px;font-size:15px;font-weight:650;border-radius:19px;background:rgb(var(--aura))!important;color:#0a1321!important}
+html body #voiceDialog .voiceDock #voiceEnd{background:#391b2b!important;color:#ffabae!important;border:1px solid #fa81884d}
+@media(max-height:600px){html body #voiceDialog #voiceOrb{width:min(28dvh,180px);margin:5px auto}#voiceDialog #voiceText{max-height:12dvh}}
+@media(prefers-reduced-motion:reduce){#voiceDialog *,#voiceDialog :before,#voiceDialog :after,#conversationMenu[open]{animation:none!important}}
+</style>
+<style>
+#voiceDialog .orbGlass svg{stroke:url(#aurora);stroke-width:1.1;fill:none}
+#voiceDialog small{white-space:normal;line-height:1.45;overflow:visible}
+#evolutionBar label{padding:0;margin:0;line-height:1}
+#conversationMenu{scroll-padding-bottom:75px}
+@media(min-height:740px){
+#conversationMenu .chatGroup{margin:10px 0;gap:0}
+#conversationMenu #conversationTitle{padding-top:14px;padding-bottom:10px}
+#conversationMenu .chatGroup strong{margin-bottom:3px}
+}
+#conversationMenu .chatGroup button:first-of-type{background:transparent;border-color:transparent}
+#conversationMenu .chatGroup button[data-act=new]{background:var(--plate);border-color:var(--stroke)}
+#conversationMenu .chatGroup button:not(:disabled):hover{background:var(--plate)}
+#conversationMenu form{padding-bottom:4px}
+#voiceDialog #voiceState{overflow-wrap:anywhere}
+@media(max-width:360px){header #account12{padding:6px 7px;font-size:12px}header #chatOptions,header #newTop,header #menu{min-width:36px}header #chatOptions{width:36px}}
+</style>
+<style>
+html.light body header #newTop.primary{background:transparent!important;color:var(--paper)!important}
+html.light body.gold12 header #title{color:var(--bright)!important}
+#conversationMenu #conversationTitle{padding-right:48px;position:sticky;top:0;z-index:1;background:var(--deep)}
+#conversationMenu form{position:sticky;top:10px;bottom:auto;z-index:2;float:right;width:42px;height:0;margin:0;padding:0}
+#conversationMenu form button{margin:0;font-size:0;gap:0;border-radius:50%;min-height:42px}
+#conversationMenu{scroll-padding:80px 0 16px}
+#conversationMenu[open]{display:block}
+#conversationMenu .danger{margin-bottom:14px}
+</style>
+<script>
+(()=>{
+ const sheet=document.getElementById('conversationMenu'),close=sheet.querySelector('form')
+ close.querySelector('button').setAttribute('aria-label','Fechar')
+ sheet.prepend(close)
+})()
+</script>
