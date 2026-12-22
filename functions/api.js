@@ -230,6 +230,17 @@ export async function onRequest({request:req,env}){
  const admin=u.id===owner
  const cloud=!!env.OPENROUTER_API_KEY||typeof env.AI?.run==='function'
  if(action==='me')return reply({...info(u),admin,cloud})
+ if(action==='tts'){
+  if(!admin)return err(403);
+  const region=env.AZURE_SPEECH_REGION,key=env.AZURE_SPEECH_KEY;
+  if(env.ENABLE_NEURAL_VOICE!=='true'||!key||!(/^[a-z0-9]+$/.test(region||'')))return err(503);
+  if(typeof q!=='string'||!q.trim()||q.length>1000)return err(400);
+  const escaped=q.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  const r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:'<speak version="1.0" xml:lang="pt-BR"><voice name="pt-BR-FranciscaNeural">'+escaped+'</voice></speak>',signal:AbortSignal.timeout(12000)});
+  if(!r.ok)return err(r.status===429?429:502);
+  return new Response(r.body,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
+ }
+
  if(action==='generate'){
   if(!cloud)return reply({error:true,detail:'Chave OpenRouter ausente no ambiente de produção'},503)
   if(!Array.isArray(messages)||messages.length<2||messages.length>10||messages.length%2)return err(400)
@@ -248,7 +259,7 @@ export async function onRequest({request:req,env}){
     const rows=(await catalog.json()).data||[];
     const free=rows.filter(m=>m.id.endsWith(':free')&&Number(m.pricing?.prompt)===0&&Number(m.pricing?.completion)===0);
     const patterns=mode==='code'?[/intellect-4/i,/nemotron.*ultra/i,/nemotron.*super/i]:mode==='think'?[/nemotron.*ultra/i,/intellect-4/i,/nemotron.*super/i]:[/nemotron.*super/i,/nemotron.*ultra/i,/intellect-4/i];
-    const ids=[...new Set([...patterns.map(p=>free.find(m=>p.test(m.id))?.id).filter(Boolean),'openrouter/free'])];
+    const ids=[...new Set([...patterns.map(p=>free.find(m=>p.test(m.id))?.id).filter(Boolean).slice(0,2),'openrouter/free'])];
     for(const model of ids.slice(0,3)){
      try{
       const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model,messages:clean,max_tokens:2048,temperature:0.3}),signal:AbortSignal.timeout(10000)});
