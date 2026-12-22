@@ -99,6 +99,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  if(headlines)rss()
  // Only the authenticated founder can use Tavily and SerpApi.
  const tavilyKey=founder&&typeof env.TAVILY_API_KEY==='string'?env.TAVILY_API_KEY.trim():''
+ let tavilyNotice=founder&&!headlines?(tavilyKey?'Tavily indisponível.':'Tavily sem chave configurada.'):''
  if(tavilyKey&&!headlines)providers.push({
   name:'tavily',url:'https://api.tavily.com/search',method:'POST',
   headers:{Authorization:'Bearer '+tavilyKey,'Content-Type':'application/json'},
@@ -163,6 +164,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  const remaining=budget-Date.now();if(remaining<600)return []
  try{
  const r=await fetch(provider.url,{method:provider.method||'GET',body:provider.body,headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(['tavily','serpapi'].includes(provider.name)?5500:3000,remaining))})
+ if(provider.name==='tavily')tavilyNotice=r.ok?'Tavily respondeu, mas nenhuma fonte passou pelos filtros.':'Tavily retornou HTTP '+r.status+'.'
  if(!r.ok){limited ||= r.status===429;return []}
  let items
  if(provider.name==='noticias-rss'){
@@ -271,6 +273,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
   if(direct&&!headlines)await articleMetadata(direct)
   return reply({results,provider:new Set(results.map(x=>x.kind)).size>1?'mixed':results[0].kind})
  }
+ if(tavilyNotice)return success?reply({results:[],tavilyNotice}):reply({error:true,detail:tavilyNotice},limited?429:502)
  return success?reply({results:[]}):err(limited?429:502)
 }
 

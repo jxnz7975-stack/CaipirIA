@@ -777,12 +777,14 @@ function query12(txt,a,force=false){
  if(/@|https?:\/\/|\b(senha|cpf|token|chave (de )?api|api key|meu endereco|telefone)\b|\d{8,}|[a-z0-9_-]{32,}/.test(norm(raw)))return
  const topic=/\b(?:livros?|obras?|romances?|bibliografia)\b/.test(t)?'books':/\b(?:estudos?|artigos? cientificos?|pesquisas? cientificas?|crossref)\b/.test(t)?'science':/\b(?:javascript|css|html|mdn|webgl|flexbox)\b/.test(t)?'code':''
  const clean=raw.replace(/(?:^|\s)site:\s*(?:[a-z0-9-]+\.)+[a-z]{2,24}(?=\s|[?!,]|$)/ig,' ')
- let q=clean.replace(/\b(?:no|pelo) google\b/gi,' ').replace(/^(quais|quem|o que) s[aã]o\b/i,'$1 ').replace(/[^\p{L}\p{N} -]/gu,' ').split(/\s+/).filter(w=>w&&!/^(a|as|o|os|um|uma|uns|umas|de|do|da|dos|das|e|no|na|em|por|para|sobre|qual|quais|quem|quanto|quantos|que|como|me|voce|pode|pesquis\w*|busque|procure|consulte|internet|web|noticias?|ultimas?|hoje|agora|mais|favor|esta|recentes?|foi|ta|cite|fontes|com|links|verifique|confira|diga|mostre|suas|seus|fale|conte|explique|indique|recomende|recomenda|recomendar|indica|indicar|sugira|sugere|eu|funciona|saber|quero|queria|gostaria|poderia|gente|fal(a|ar)|contar|explicar|informar|sabe|conhece|sobre|assunto|informacoes|informacao|melhor(?:es)?|legal|bom|boa|bons|boas|seria|significa|significado|existe|existem|defina|é)$/.test(norm(w))).join(' ')
+ let q=clean.replace(/\b(?:no|pelo) google\b/gi,' ').replace(/\b(quais|quem|o que)\s+s[aã]o\b/gi,'$1 ').replace(/[^\p{L}\p{N} -]/gu,' ').split(/\s+/).filter(w=>w&&!/^(a|as|o|os|um|uma|uns|umas|de|do|da|dos|das|e|no|na|em|por|para|sobre|qual|quais|quem|quanto|quantos|que|como|me|voce|pode|pesquis\w*|busque|procure|consulte|internet|web|noticias?|ultimas?|hoje|agora|mais|favor|esta|recentes?|foi|ta|cite|fontes|com|links|verifique|confira|diga|mostre|suas|seus|fale|conte|explique|indique|recomende|recomenda|recomendar|indica|indicar|sugira|sugere|eu|funciona|saber|quero|queria|gostaria|poderia|gente|fal(a|ar)|contar|explicar|informar|sabe|conhece|sobre|assunto|informacoes|informacao|melhor(?:es)?|legal|bom|boa|bons|boas|seria|significa|significado|existe|existem|defina|é)$/.test(norm(w))).join(' ')
  if(/^(?:desenho|desenhos)$/.test(norm(q)))q='desenhos animados séries de animação'
  if(topic){
   const omit=topic==='books'?/^(livros?|obras?|romances?|bibliografia|autor|autora)$/:topic==='science'?/^(estudos?|artigos?|cientific[oa]s?|crossref)$/:/^(mdn|documentacao)$/
   q=q.split(' ').filter(w=>!omit.test(norm(w))).join(' ')||q
  }
+ // Keep the time constraint separate from the subject used for matching.
+ if(current.test(t))q=q.split(' ').filter(w=>!/^(novidades|atualizacoes)$/.test(norm(w))).join(' ')||q
  if(!q||q.length<2)return
  return {q:q.slice(0,180),site,topic,recent:current.test(t)||Boolean(follow&&current.test(norm(a.log.at(-2)?.content||'')))}
 }
@@ -905,12 +907,16 @@ if(query){
  const searchCtrl=new AbortController()
  current.ctrl.signal.addEventListener('abort',()=>searchCtrl.abort(),{once:true})
  const timer=setTimeout(()=>searchCtrl.abort(),29000)
- let rows
- try{rows=rankResearch18(links12((await api12('search',query,searchCtrl.signal)).results),query,txt)}
- catch(e){if(job!==current)return;rows=[];stream=e.message==='429'?'O serviço de pesquisa atingiu o limite temporário. Tente novamente mais tarde.':'Não consegui consultar fontes online agora. Não vou inventar informações atuais. Tente novamente em instantes.'}
+ let rows,diagnostic=''
+ try{
+  const response=await api12('search',query,searchCtrl.signal)
+  rows=rankResearch18(links12(response.results),query,txt)
+  if(ownerSession&&response.tavilyNotice)diagnostic=response.tavilyNotice
+ }
+ catch(e){if(job!==current)return;rows=[];if(ownerSession&&e.message.includes(' · Tavily'))diagnostic=e.message.split(' · ')[1];stream=e.message.startsWith('429')?'O serviço de pesquisa atingiu o limite temporário. Tente novamente mais tarde.':'Não consegui consultar fontes online agora. Não vou inventar informações atuais. Tente novamente em instantes.'}
  finally{clearTimeout(timer)}
  if(job!==current)return
- if(!rows.length){request.messages[0].content+='\nA pesquisa não encontrou fontes relevantes. Não invente identidade, não troque o nome por outro. Se for uma pessoa pouco conhecida, peça apenas o nome exato ou a plataforma em uma frase.';stream=stream||(query.topic==='forecast'?'Não consegui confirmar a previsão para '+query.q+'. Confira o nome da cidade ou tente novamente em instantes.':query.topic==='release'?'Não consegui confirmar a versão nas fontes oficiais do Minecraft agora.':query.site?'Não encontrei resultados em '+query.site+' nas fontes disponíveis. Tente novamente sem o filtro de site.':'Não encontrei fontes suficientes para responder. Tente incluir o nome exato e mais um detalhe sobre o assunto.');}else{
+ if(!rows.length){request.messages[0].content+='\nA pesquisa não encontrou fontes relevantes. Não invente identidade, não troque o nome por outro. Se for uma pessoa pouco conhecida, peça apenas o nome exato ou a plataforma em uma frase.';stream=stream||(query.topic==='forecast'?'Não consegui confirmar a previsão para '+query.q+'. Confira o nome da cidade ou tente novamente em instantes.':query.topic==='release'?'Não consegui confirmar a versão nas fontes oficiais do Minecraft agora.':query.site?'Não encontrei resultados em '+query.site+' nas fontes disponíveis. Tente novamente sem o filtro de site.':'Não encontrei fontes suficientes para responder. Tente incluir o nome exato e mais um detalhe sobre o assunto.');if(diagnostic)stream+='\n\n'+diagnostic}else{
  sources=rows.map(({title,url,publishedAt,seenAt,sourceHost,headlineOnly,kind})=>({title,url,publishedAt,seenAt,sourceHost,headlineOnly,kind}))
  statusNode.textContent='Comparando resultados…'
  const domainCount=domainCount20(rows);
