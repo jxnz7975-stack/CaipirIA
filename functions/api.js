@@ -30,17 +30,21 @@ async function animeCatalog19(genre){
  return unavailable?err(502):reply({results:[]})
 }
 
-async function search(q,recent,env,headlines=false,scope="recent"){
+async function search(q,recent,env,headlines=false,scope="recent",allowSerp=false){
  if(typeof q!=='string'||!q.trim()||q.length>180)return err(400)
- q=q.trim();if(/@|https?:\/\/|\b(?:senha|password|cpf|token|api key|chave api|telefone|cartao de credito)\b|\d{8,}|[a-z0-9_-]{32,}/i.test(q.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return err(400);recent=recent===true;headlines=headlines===true&&recent&&q.toLowerCase()==='brasil'
+ q=q.trim().replace(/\bstremer(s)?\b/gi,'streamer$1');if(/@|https?:\/\/|\b(?:senha|password|cpf|token|api key|chave api|telefone|cartao de credito)\b|\d{8,}|[a-z0-9_-]{32,}/i.test(q.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return err(400);recent=recent===true;headlines=headlines===true&&recent&&q.toLowerCase()==='brasil'
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
  const fromXml=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' '})[x]).replace(/\s+/g,' ').trim()
  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
- const userAgent='CaipirIA/0.23 (https://caipiria.pages.dev)'
+ const userAgent='CaipirIA/0.24 (https://caipiria.pages.dev)'
  const providers=[]
  const add=(name,url,params,headers={})=>providers.push({name,url:url+(params?'?'+new URLSearchParams(params):''),headers:{Accept:'application/json',...headers}})
  const rss=()=>add('agencia-brasil','https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml',null,{Accept:'application/rss+xml, application/xml', 'User-Agent':userAgent})
  if(headlines)rss()
+ // A single quota-controlled search, only after verifying the founder's session.
+ const serpKey=allowSerp&&typeof env.SERPAPI_KEY==='string'?env.SERPAPI_KEY.trim():'';
+ if(serpKey&&!headlines)add('serpapi','https://serpapi.com/search.json',{engine:'google',q,api_key:serpKey,hl:'pt-BR',gl:'br',google_domain:'google.com.br',safe:'active',nfpr:'0',num:8,...(recent?{tbs:'qdr:d'}:{})})
+
  if(env.ENABLE_PAID_SEARCH==='true'&&key)add('brave','https://api.search.brave.com/res/v1/web/search',{q,count:6,country:'BR',search_lang:'pt',ui_lang:'pt-BR',safesearch:'strict',...(recent?{freshness:'pd'}:{})},{'X-Subscription-Token':key})
  if(env.ENABLE_PAID_SEARCH==='true'&&g&&cx)add('google','https://customsearch.googleapis.com/customsearch/v1',{q,key:g,cx,num:6,safe:'active',...(recent?{dateRestrict:'d3'}:{})})
  const safeQ=q.replace(/[^\p{L}\p{N} -]/gu,' ').trim()
@@ -56,7 +60,10 @@ async function search(q,recent,env,headlines=false,scope="recent"){
  }else{if(!headlines)rss();news();gdelt();if(!headlines&&safeQ.split(/\s+/).length>=2&&safeQ.length<=80)news(true)}
  const words=t=>[...new Set(normalize(String(t||'')).replace(/[^\p{L}\p{N}]+/gu,' ').split(/\s+/).filter(w=>w.length>1&&!/^(?:de|da|do|das|dos|em|na|no|as|os|um|uma|para|com|por|sobre|the|of)$/.test(w)))];
  const terms=words(q)
- const relevant=(t,e)=>{const found=new Set(words(t+' '+e));return terms.length&&terms.filter(w=>found.has(w)).length>=Math.max(1,Math.ceil(terms.length*.65))}
+ const descriptors=/^(?:streamer|streamers|stremer|stremers|influenciador|influenciadora|influencers?|brasileir[oa]s?|criador|criadora|conteudo|gamer|gamers|jogador|jogadora|cantor|cantora|ator|atriz|youtuber|youtubers|famos[oa]s?|pessoa|pessoas|professor|professora|nome|conhecido|conhecida|apelido)$/;
+ const core=terms.filter(w=>!descriptors.test(w));
+ const relevant=(t,e)=>{const found=new Set(words(t+' '+e));if(core.length&&core.length<terms.length&&core.length<=3&&!core.every(w=>found.has(w)))return false;return terms.length&&terms.filter(w=>found.has(w)).length>=Math.max(1,Math.ceil(terms.length*.65))||core.length>0&&core.length<terms.length&&core.every(w=>found.has(w))};
+
  const editorial=['agenciabrasil.ebc.com.br','g1.globo.com','ge.globo.com','oglobo.globo.com','bbc.com','bbc.co.uk','cnnbrasil.com.br','folha.uol.com.br','uol.com.br','estadao.com.br','canaltech.com.br','tecmundo.com.br','techtudo.com.br','ign.com','adrenaline.com.br','omelete.com.br','forbes.com.br','meioemensagem.com.br','nasa.gov','gov.br'];
  const approvedHost=h=>editorial.some(d=>h===d||h.endsWith('.'+d));
  const safeEditorial=t=>!/(?:pornografia|porno|pornogr[aá]fic|cassino|apost(?:a|as|e)\b|site de apostas|vape|cigarro eletr[oô]nico|conte[uú]do adulto)/i.test(t)
@@ -82,7 +89,7 @@ async function search(q,recent,env,headlines=false,scope="recent"){
  for(const provider of providers){
  const remaining=budget-Date.now();if(remaining<1000)break
  try{
- const r=await fetch(provider.url,{headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(3000,remaining))})
+ const r=await fetch(provider.url,{headers:provider.headers,redirect:provider.name==='agencia-brasil'||provider.name==='wiki'?'follow':'manual',signal:AbortSignal.timeout(Math.min(provider.name==='serpapi'?6500:3000,remaining))})
  if(!r.ok){limited ||= r.status===429;continue}
  let items
  if(provider.name==='noticias-rss'){
@@ -108,6 +115,7 @@ async function search(q,recent,env,headlines=false,scope="recent"){
  const j=await r.json()
  if(provider.name==='wiki-texto')items=(j.query?.search||[]).map(x=>({...x,description:fromXml(x.snippet),alias:x.redirecttitle}));
  else if(provider.name==='wikidata')items=(j.search||[]).filter(x=>/^Q[0-9]+$/.test(x.id||'')).map(x=>({title:x.label,url:'https://www.wikidata.org/wiki/'+x.id,description:x.description,alias:x.match?.text||''}));
+ else if(provider.name==='serpapi'){if(j.error||j.search_metadata?.status==='Error'){limited=true;continue}items=j.organic_results||[];}
  else items=j.items||j.web?.results||j.articles||j.query?.pages||[]
  }
  if(!Array.isArray(items))continue
@@ -119,6 +127,7 @@ async function search(q,recent,env,headlines=false,scope="recent"){
  if(!/^https?:$/.test(link.protocol)||link.username||link.password||!x.title||link.href.length>1800||seen.has(link.href))continue
  if(provider.name==='agencia-brasil'&&link.hostname!=='agenciabrasil.ebc.com.br')continue
  if(provider.name==='gdelt'&&!approvedHost(link.hostname))continue
+ if(provider.name==='serpapi'&&(!/^https:$/.test(link.protocol)||/(?:porn|xxx|casino|cassino|betting|onlyfans|vape|cigar|gambling|sportsbook)/i.test(link.hostname)))continue
  const title=fromXml(x.title).slice(0,145)
  if(!title)continue
  let date=''
@@ -133,7 +142,7 @@ async function search(q,recent,env,headlines=false,scope="recent"){
  if(results.length===4)break
  }catch{}
  }
- if([g,key].some(k=>k&&JSON.stringify(results).includes(k)))continue
+ if([g,key,serpKey].some(k=>k&&JSON.stringify(results).includes(k)))continue
  if(results.length){
  if(!recent&&results.every(x=>x.headlineOnly||!x.excerpt)){
   const direct=results.find(x=>approvedHost(new URL(x.url).hostname));if(direct)await articleMetadata(direct);
@@ -165,11 +174,21 @@ async function body20(req){
  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw {status:400};
  return payload
 }
+// A caller cannot select the metered search provider through request JSON.
+async function founderSearch24(req,env){
+ if(!env.SERPAPI_KEY||!env.ADMIN_UID||!env.SUPABASE_ANON_KEY||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(env.SUPABASE_URL||''))return false;
+ const jwt=req.headers.get('cookie')?.match(/(?:^|; *)__Host-caipir=([\w.-]+)/)?.[1];
+ if(!jwt)return false;
+ try{
+  const r=await fetch(new URL('/auth/v1/user',env.SUPABASE_URL),{headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:'Bearer '+jwt},redirect:'manual',signal:AbortSignal.timeout(3000)});
+  if(!r.ok)return false;const u=await r.json();return u.id===env.ADMIN_UID&&!!u.email_confirmed_at;
+ }catch{return false}
+}
 export async function onRequest({request:req,env}){
  if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return err(403)
  try{
  const {action,email,code,q,recent,page,id,premium,headlines,catalog,genre,scope}=await body20(req)
- if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,env,headlines,scope)}
+ if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,env,headlines,scope,await founderSearch24(req,env))}
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
  const auth=async(path,body,bearer=anon,method=body?'POST':'GET')=>{
