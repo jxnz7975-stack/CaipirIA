@@ -232,12 +232,26 @@ export async function onRequest({request:req,env}){
  if(action==='me')return reply({...info(u),admin,cloud})
  if(action==='tts'){
   if(!admin)return err(403);
-  const region=env.AZURE_SPEECH_REGION,key=env.AZURE_SPEECH_KEY;
+  const region=env.AZURE_SPEECH_REGION?.trim().toLowerCase(),key=env.AZURE_SPEECH_KEY?.trim();
   if(env.ENABLE_NEURAL_VOICE!=='true'||!key||!(/^[a-z0-9]+$/.test(region||'')))return err(503);
   if(typeof q!=='string'||!q.trim()||q.length>1000)return err(400);
   const escaped=q.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-  const r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:'<speak version="1.0" xml:lang="pt-BR"><voice name="pt-BR-ThalitaMultilingualNeural">'+escaped+'</voice></speak>',signal:AbortSignal.timeout(12000)});
-  if(!r.ok)return err(r.status===429?429:502);
+  let r;
+  try {
+   r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',redirect:'error',headers:{'User-Agent':'CaipirIA','Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:'<speak xmlns="http://www.w3.org/2001/10/synthesis" version="1.0" xml:lang="pt-BR"><voice name="pt-BR-ThalitaMultilingualNeural">'+escaped+'</voice></speak>',signal:AbortSignal.timeout(12000)});
+  } catch(e) {
+   return reply({error:true,detail:e.name==='TimeoutError'?'O Azure demorou para responder.':'Falha de conexão com o Azure.'},502);
+  }
+  if(!r.ok){
+   const hint={
+    400:'Confira a voz Thalita e o formato SSML.',
+    401:'Confira se a chave e a região pertencem ao mesmo recurso Speech.',
+    403:'Confira as permissões e as restrições de rede do recurso Speech.',
+    404:'Confira a região e o endereço do serviço Speech.',
+    429:'Limite de solicitações atingido. Tente novamente mais tarde.'
+   }[r.status] || 'Falha na síntese de voz. Tente novamente mais tarde.';
+   return reply({error:true,detail:'Azure HTTP '+r.status+' · '+hint},r.status===429?429:502);
+  }
   return new Response(r.body,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
  }
 
