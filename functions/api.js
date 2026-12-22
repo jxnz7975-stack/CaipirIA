@@ -23,7 +23,7 @@ async function search(q,recent,env){
  params={action:'query',generator:'search',gsrsearch:q,gsrlimit:4,prop:'extracts',exintro:1,explaintext:1,exchars:380,exlimit:4,format:'json',formatversion:2}
  headers['User-Agent']='CaipirIA/0.12 ('+(env.URL||'https://caipiria.pages.dev')+')'
  }
- const r=await fetch(url+'?'+new URLSearchParams(params),{headers,redirect:'error',signal:AbortSignal.timeout(8000)})
+ const r=await fetch(url+'?'+new URLSearchParams(params),{headers,redirect:'manual',signal:AbortSignal.timeout(8000)})
  if(!r.ok)return err(r.status===429?429:502)
  const j=await r.json(),results=[]
  for(const x of j.items||j.web?.results||j.articles||j.query?.pages||[]){
@@ -49,7 +49,7 @@ export async function onRequest({request:req,env}){
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
  const auth=async(path,body,bearer=anon,method=body?'POST':'GET')=>{
- const r=await fetch(new URL('/auth/v1/'+path,base),{method,headers:{apikey:bearer===service?service:anon,Authorization:'Bearer '+bearer,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(8000)})
+ const r=await fetch(new URL('/auth/v1/'+path,base),{method,headers:{apikey:bearer===service?service:anon,Authorization:'Bearer '+bearer,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'manual',signal:AbortSignal.timeout(8000)})
  if(!r.ok)throw {status:r.status}
  return r.status===204?{}:r.json()
  }
