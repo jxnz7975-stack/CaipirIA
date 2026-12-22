@@ -723,9 +723,11 @@ function render12(m,parent){
  if(m.model)bubble.append(el('small','',m.model))
  const links=links12(m.sources)
  if(!links.length)return
- const list=el('div','sources12',links.every(x=>x.kind==='serpapi')?'Fontes · Google (via SerpApi)':'Fontes')
+ const provider=kind=>kind==='tavily'?'via Tavily':kind==='serpapi'?'Google (via SerpApi)':kind==='brave'?'via Brave':''
+ const shared=links.every(x=>x.kind===links[0].kind)?provider(links[0].kind):''
+ const list=el('div','sources12',shared?'Fontes · '+shared:'Fontes')
  links.forEach((x,i)=>{
- const a=el('a','',(i+1)+'. '+x.title+' · '+(x.sourceHost||new URL(x.url).hostname))
+ const a=el('a','',(i+1)+'. '+x.title+' · '+(x.sourceHost||new URL(x.url).hostname)+(!shared&&provider(x.kind)?' · '+provider(x.kind):''))
  a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';list.append(a)
  })
  bubble.append(list)
