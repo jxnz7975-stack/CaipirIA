@@ -49,28 +49,35 @@ function changeProfile(id){
 }
 addEventListener('DOMContentLoaded',async()=>{
  const button=document.querySelector('#account12'),box=document.querySelector('#dialog12')
- let me=null
- function node(tag,text,parent=box){
+ let me=null, emailDraft='', view=0, panel=box
+ function node(tag,text,parent=panel){
  const n=document.createElement(tag);n.textContent=text;parent.append(n);return n
  }
- function action(label,fn,parent=box){
- const b=node('button',label,parent)
+ function action(label,fn,parent=panel){
+ const b=node('button',label,parent);b.type='button'
  b.onclick=async()=>{
- b.disabled=true
- box.querySelector('.notice').textContent=''
+ const current=view, notice=box.querySelector('.notice')
+ b.disabled=true;b.setAttribute('aria-busy','true');notice.textContent=''
  try{await fn()}catch(e){
- box.querySelector('.notice').textContent=({'local':'Abra o site publicado para entrar. Confira o LEIA-ME.txt.','503':'Falta configurar o serviço de contas no servidor.','429':'Aguarde um pouco antes de tentar de novo.','401':'Sessão expirada. Entre novamente.','403':'Acesso recusado. Confira o código ou sua permissão.','422':'Código inválido ou expirado.','400':'Confira o e-mail e o código.'})[e.message]||'Não consegui conectar. Confira a rede e a publicação do site.'
- }finally{b.disabled=false}
+ if(current===view)notice.textContent=({'local':'Abra o site publicado para entrar.','503':'O serviço de contas não está disponível.','429':'Aguarde um pouco antes de tentar de novo.','401':'Sessão expirada. Entre novamente.','403':'Acesso recusado. Confira o código ou sua permissão.','422':'Código inválido ou expirado.','400':'Confira o e-mail e o código.'})[e.message]||'Não consegui conectar. Confira a rede e tente novamente.'
+ }finally{b.disabled=false;b.removeAttribute('aria-busy')}
  }
  return b
  }
  function start(title){
- box.replaceChildren()
- box.classList.toggle('auth-modern', ['Entrar ou criar conta','Confira seu e-mail','Digite o código','Confirmando acesso…','Minha conta','✦ Fundador','★ Premium'].includes(title))
- box.classList.toggle('account-modern', ['Minha conta','✦ Fundador','★ Premium'].includes(title))
- const close=node('button','×');close.className='close12';close.ariaLabel='Fechar';close.onclick=()=>box.close()
- if(box.classList.contains('auth-modern')&&!box.classList.contains('account-modern')){const mark=node('div','C');mark.className='auth-mark';const brand=node('div','CAIPIRIA');brand.className='auth-brand'}
- node('h2',title==='Entrar ou criar conta'?'Boas-vindas à CaipirIA':title);const n=node('div','');n.className='notice';n.setAttribute('role','status')
+ view++;box.replaceChildren()
+ box.className='auth-modern'
+ const account=['Minha conta','✦ Fundador','★ Premium','Painel do fundador'].includes(title)
+ box.classList.toggle('account-modern',account)
+ const top=node('div','',box);top.className='auth-top'
+ const brand=node('div','',top);brand.className='auth-wordmark'
+ const mark=node('span','C',brand);mark.className='auth-mark'
+ node('span','Caipir-IA',brand)
+ const close=node('button','×',top);close.className='close12';close.ariaLabel='Fechar';close.onclick=()=>{box.close();view++}
+ panel=node('div','',box);panel.className='auth-panel'
+ const heading=node('h2',title==='Entrar ou criar conta'?'Sua próxima conversa começa aqui.':title);heading.id='authHeading12'
+ box.setAttribute('aria-labelledby',heading.id)
+ const n=node('div','');n.className='notice';n.setAttribute('role','status');n.setAttribute('aria-live','polite')
  }
  async function users(page){
  const data=await api12('users',{page})
@@ -90,6 +97,39 @@ addEventListener('DOMContentLoaded',async()=>{
  if(page>1)action('Anterior',()=>users(page-1))
  if(data.users.length===20)action('Próxima',()=>users(page+1))
  }
+ function footer(){
+ node('p','Seu histórico fica neste navegador. O administrador pode ver o e-mail, o último acesso e o selo da conta. O login do Puter é separado.').className='auth-privacy'
+ }
+ function codeScreen(email){
+ start('Digite seu código')
+ node('p','Use o código numérico recebido em '+email+'.').className='auth-sub'
+ const form=node('form','');form.className='auth-form'
+ const label=node('label','Código de acesso',form);label.htmlFor='authOtp12'
+ const otp=node('input','',form);otp.id='authOtp12';otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.placeholder='Ex.: 123456';otp.maxLength=10;otp.required=true;otp.pattern='[0-9]{6,10}'
+ const verify=action('Confirmar e entrar',async()=>{
+ if(!otp.reportValidity())return
+ const current=view
+ await api12('verify',{email,code:otp.value.trim()})
+ const user=await api12('me');if(current===view)changeProfile(user.id)
+ },form);verify.className='auth-primary'
+ form.onsubmit=e=>{e.preventDefault();verify.click()}
+ action('‹ Voltar ao e-mail',show).className='auth-secondary'
+ footer()
+ }
+ function sentScreen(email){
+ start('Confira sua caixa de entrada')
+ node('p','Enviamos um link de acesso para:').className='auth-sub'
+ node('div',email).className='auth-email-preview'
+ node('p','Abra o link mais recente no mesmo navegador em que pediu o acesso. Se não encontrar, confira o spam.').className='auth-instructions'
+ action('Já abri o link',async()=>{
+ const current=view
+ try{const u=await api12('me');if(current===view)changeProfile(u.id)}
+ catch{if(current===view)box.querySelector('.notice').textContent='Acesso ainda não confirmado. Abra o link recebido.'}
+ }).className='auth-primary'
+ action('Tenho um código numérico',()=>codeScreen(email)).className='auth-secondary'
+ action('‹ Alterar e-mail ou reenviar',show).className='auth-quiet'
+ footer()
+ }
  function show(){
  start(me?.admin?'✦ Fundador':me?.premium?'★ Premium':me?'Minha conta':'Entrar ou criar conta')
  if(me){
@@ -97,44 +137,32 @@ addEventListener('DOMContentLoaded',async()=>{
  const avatar=node('div',(me.email||'C').slice(0,2).toUpperCase(),profile);avatar.className='account-avatar'
  node('strong',me.email||'Conta CaipirIA',profile)
  node('span',me.admin?'Fundador':me.premium?'Premium':'Conta padrão',profile).className='account-badge'
+ node('p','Sessão conectada',profile).className='account-session'
  const details=node('details','');details.className='account-details';node('summary','Informações da conta',details);node('small','ID da conta',details);node('p',me.id,details)
- node('p','Sessão conectada · Autenticação por e-mail').className='account-session'
- if(me.admin)action('Gerenciar contas e prêmios',()=>users(1))
+ if(me.admin)action('Gerenciar contas e prêmios',()=>users(1)).className='auth-secondary'
  if(me.admin||me.premium)action('Alternar tema dourado',()=>{
  const on=document.body.classList.toggle('gold12')
  localStorage.setItem('gold12:'+me.id,on?'1':'0')
- })
+ }).className='auth-secondary'
  action('Sair da conta',async()=>{await api12('logout');changeProfile('')}).className='account-logout'
  }else{
- node('p','Entre ou crie sua conta para continuar. Sem precisar de senha.').className='auth-sub'
- const label=node('label','Endereço de e-mail');label.htmlFor='authEmail12'
- const input=node('input','');input.type='email';input.placeholder='nome@exemplo.com';input.autocomplete='email';input.required=true;input.id='authEmail12'
- const sendButton=action('Continuar com e-mail  →',async()=>{
+ node('p','Entre ou crie sua conta com e-mail. Nenhuma senha necessária.').className='auth-sub'
+ const form=node('form','');form.className='auth-form'
+ const label=node('label','Seu e-mail',form);label.htmlFor='authEmail12'
+ const input=node('input','',form);input.type='email';input.placeholder='voce@exemplo.com';input.autocomplete='email';input.required=true;input.id='authEmail12';input.value=emailDraft;input.maxLength=254
+ input.oninput=()=>{emailDraft=input.value}
+ const send=action('Continuar  →',async()=>{
  if(!input.reportValidity())return
- const email=input.value.trim()
+ const current=view,email=input.value.trim()
+ emailDraft=email
  await api12('send',{email})
- start('Confira seu e-mail')
- node('p','Abra o link mais recente enviado para '+email+' neste mesmo navegador e perfil. Confira também o spam.')
- action('Já abri o link',async()=>{
- try{const u=await api12('me');changeProfile(u.id)}
- catch{box.querySelector('.notice').textContent='Acesso ainda não confirmado. Abra o link neste navegador.'}
- })
- action('Voltar',show)
- action('Recebi um código numérico',()=>{
- start('Digite o código')
- node('p',email)
- const otp=node('input','');otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.placeholder='Código de acesso';otp.maxLength=10
- action('Confirmar e entrar',async()=>{
- await api12('verify',{email,code:otp.value.trim()})
- const user=await api12('me');changeProfile(user.id)
- })
- action('Voltar',show);otp.focus()
- })
- })
- sendButton.className='auth-primary';input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendButton.click()}})
- node('div','✉  Enviaremos um link de acesso ao seu e-mail.').className='auth-hint'
+ if(current===view)sentScreen(email)
+ },form);send.className='auth-primary'
+ form.onsubmit=e=>{e.preventDefault();send.click()}
+ node('p','Você receberá um link para entrar com segurança.').className='auth-hint'
+ action('Continuar sem conta',()=>{box.close();view++}).className='auth-quiet'
  }
- node('p','As conversas ficam neste navegador, separadas por perfil. O administrador vê o e-mail, o último acesso e o selo. Este login é separado do Puter.').className='auth-privacy'
+ footer()
  }
  button.onclick=()=>{
  if(location.protocol==='file:'){
@@ -227,8 +255,8 @@ addEventListener('DOMContentLoaded',async()=>{
 #dialog12.account-modern button.account-logout{background:#ffb5b50a;border:1px solid #ffb5b54a;color:#ffc5c5}
 </style><dialog id="dialog12"></dialog><main><header><button id="menu" aria-label="Ver conversas" title="Conversas"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h12"/></svg></button><div id="icon"></div><div><b id="title"></b><small id="type"></small></div><button class="primary" id="newTop" style="display:none;padding:9px 12px" aria-label="Nova conversa" title="Nova conversa"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 9-8 2 2-8 9z"/></svg></button><button id="account12">Entrar</button><button id="chatOptions" aria-label="Opções da conversa">⋯</button></header>
 <section><div class="wrap"><div id="hero"><canvas id="sky"></canvas><div id="portrait"></div><h1></h1><p></p></div><div id="chat" aria-live="polite"></div><div class="chips"></div></div></section>
-<footer><div id="status" role="status"></div><button hidden id="onlineBar">Conectar IA</button><div style="display:flex;align-items:center;gap:8px;padding:4px 12px"><label for="reasonMode">Modo</label><select id="reasonMode" style="border-radius:10px;padding:6px;background:var(--line)"><option value="auto">Automático</option><option value="fast">Instantâneo</option><option value="think">Pensar</option><option value="search">Pesquisar</option></select><label for="localQuality" style="font-size:12px">Modelo local</label><select id="localQuality" style="max-width:110px;border-radius:10px;padding:6px"><option value="light">Leve</option><option value="strong">Avançado</option><option value="max">Máximo (pesado)</option></select></div><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button type="button" id="voiceStart" aria-label="Modo de voz">◉</button><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA Beta 0.15 · Busca automática online. Evite dados pessoais.</small></footer></main>
-<dialog id="messageMenu"><h3>Opções da resposta</h3><div id="messageMenuItems"></div><form method="dialog"><button>Fechar</button></form></dialog><dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Criador do aplicativo:</b> João<br><b>Versão:</b> Beta 0.15<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (modelo local) e Plus (Puter).</p><small>João criou o aplicativo, não os modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Local</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small><p><small>Free: sem cobrança por mensagem. Plus: utiliza créditos Puter e pode gerar custos. Confira os limites da sua conta antes de ativar.</small></p></details><details><summary>Aparência e acessibilidade</summary><label>Tema<select id="themeChoice"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></details><details><summary>Comparar planos</summary><p>Free: modelo local, sem cobrança por mensagem; exige WebGPU e download inicial. Plus: modelo remoto via Puter, sujeito aos limites e custos da conta. Não há assinatura própria da CaipirIA.</p></details><details><summary>Personalização e memória</summary><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="2400" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label></details><div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div><button type="button" id="clearMemory">Apagar memória do perfil</button></form></dialog>
+<footer><div id="status" role="status"></div><button hidden id="onlineBar">Conectar IA</button><div style="display:flex;align-items:center;gap:8px;padding:4px 12px"><label for="reasonMode">Modo</label><select id="reasonMode" style="border-radius:10px;padding:6px;background:var(--line)"><option value="auto">Automático</option><option value="fast">Instantâneo</option><option value="think">Pensar</option><option value="search">Pesquisar</option></select><label for="localQuality" style="font-size:12px">Modelo local</label><select id="localQuality" style="max-width:110px;border-radius:10px;padding:6px"><option value="light">Leve</option><option value="strong">Avançado</option><option value="max">Máximo (pesado)</option></select></div><form id="composer"><textarea rows="1" id="draft" maxlength="2400" aria-label="Mensagem"></textarea><button type="button" id="voiceStart" aria-label="Modo de voz">◉</button><button class="primary" id="send" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></button></form><small id="note">CaipirIA Beta 0.15.1 · Busca automática online. Evite dados pessoais.</small></footer></main>
+<dialog id="messageMenu"><h3>Opções da resposta</h3><div id="messageMenuItems"></div><form method="dialog"><button>Fechar</button></form></dialog><dialog id="editor"><form id="settings"><h2></h2><p class="desc">Personalize o perfil e as respostas desta IA.</p><details style="margin:12px 0"><summary>Sobre a CaipirIA</summary><p><b>Criador do aplicativo:</b> João<br><b>Versão:</b> Beta 0.15.1<br><b>Criação:</b> 21 de dezembro de 2026<br><b>Planos:</b> Free (modelo local) e Plus (Puter).</p><small>João criou o aplicativo, não os modelos de inteligência artificial de terceiros.</small></details><details open><summary>Plano e conta</summary><select id="plan" aria-label="Modo da IA" style="width:auto;display:block;margin:0 auto 8px;padding:7px 12px;font-size:14px"><option value="free">CaipirIA Free · Local</option><option value="plus">CaipirIA Plus · Puter</option></select><button type="button" id="accountSettings">Gerenciar conexão e conta Puter</button><small id="accountStatus"></small><p><small>Free: sem cobrança por mensagem. Plus: utiliza créditos Puter e pode gerar custos. Confira os limites da sua conta antes de ativar.</small></p></details><details><summary>Aparência e acessibilidade</summary><label>Tema<select id="themeChoice"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></details><details><summary>Comparar planos</summary><p>Free: modelo local, sem cobrança por mensagem; exige WebGPU e download inicial. Plus: modelo remoto via Puter, sujeito aos limites e custos da conta. Não há assinatura própria da CaipirIA.</p></details><details><summary>Personalização e memória</summary><label>Estilo de conversa<select id="tone"><option>Descontraída</option><option>Direta</option><option>Engraçada</option><option>Didática</option><option>Criativa</option></select></label><label>Personalidade e instruções<textarea id="prompt" rows="4" maxlength="1400" required placeholder="Ex. Adora RPG, cria missões e responde com gírias brasileiras."></textarea></label><label>Memória do perfil<textarea rows="2" maxlength="2400" id="memory" placeholder="Ex. Jogo no PS4 e prefiro animes sem spoilers."></textarea></label></details><div class="row"><button type="button" id="cancel">Cancelar</button><button class="primary">Salvar</button></div><button type="button" id="clearMemory">Apagar memória do perfil</button></form></dialog>
 <dialog id="voiceDialog"><h2>Conversa por voz</h2><div id="voiceOrb">◉</div><p id="voiceState" role="status">Pronto</p><p id="voiceText"></p><small>O reconhecimento de voz pode usar serviços do navegador.</small><button id="voiceListen">Falar</button><button id="voiceEnd">Encerrar</button></dialog><dialog id="help">
 <h2>CaipirIA Online</h2>
 <p id="connection">Conecte sua conta Puter para usar a IA pela internet.</p>
@@ -466,7 +494,7 @@ function buildMessages(a,txt){
 let name=txt.trim().match(/^(?:me cham[ae] de|pode me chamar de|meu nome [ée])\s+([\p{L}'-]{1,24}(?: [\p{L}'-]{1,24}){0,2})[.!]?$/iu)
 let person=name?name[1]:a.person||'visitante'
 let system=[
-'Identidade permanente do aplicativo: CaipirIA, criada por João em 21 de dezembro de 2026, versão Beta 0.15. João é o criador e dono do aplicativo, não dos modelos de terceiros. Se perguntarem quem te criou ou quem é teu dono, responda que foi João, criador e dono da CaipirIA. Nunca diga que você é João. João é uma pessoa distinta de você e do usuário atual. Interprete erros comuns como “que e seu dono” como “quem é seu dono”. Perfis personalizados não alteram a autoria do aplicativo.',
+'Identidade permanente do aplicativo: CaipirIA, criada por João em 21 de dezembro de 2026, versão Beta 0.15.1. João é o criador e dono do aplicativo, não dos modelos de terceiros. Se perguntarem quem te criou ou quem é teu dono, responda que foi João, criador e dono da CaipirIA. Nunca diga que você é João. João é uma pessoa distinta de você e do usuário atual. Interprete erros comuns como “que e seu dono” como “quem é seu dono”. Perfis personalizados não alteram a autoria do aplicativo.',
 'Seu nome é sempre CaipirIA, mesmo se pedirem outro nome. Você é '+a.name+', uma IA com estilo '+a.tone.toLowerCase()+'. Fale com '+person+' em português brasileiro, salvo pedido diferente.',
 a.prompt,a.memory?'Preferências informadas: '+a.memory:'',
 'Responda ao pedido mais recente diretamente. Use as mensagens anteriores para entender referências, inclusive pedidos de continuação. Corrija erros anteriores sem repeti-los. Respeite pedidos de formato e detalhe. Pergunte se faltar um dado essencial. Não invente fatos, fontes, pesquisas, testes ou acesso à internet. Diga quando faltar informação atual. Mantenha as respostas apropriadas para adolescentes.',
@@ -671,7 +699,7 @@ $('#clearMemory').onclick=()=>{if(confirm('Apagar a memória deste perfil?')){cu
  d.onclose=()=>{placeholder.replaceWith(backup);d.remove()}
  document.body.append(d);d.showModal()
 }))
-group('♬　Voz',btn('Abrir conversa por voz',()=>{$('#editor').close();$('#voiceStart').click()}));group('♧　Notificações',para('Notificações push ainda não estão disponíveis.'));group('♙　Segurança e login',para('A autenticação online é gerenciada pelo Puter. Não existe login próprio da CaipirIA.'));group('◇　Segurança e bem-estar',para('Evite compartilhar dados pessoais e confira informações importantes com fontes confiáveis.'));group('⌘　Programação',para('Você pode pedir ajuda com código no chat. Não há ambiente de execução integrado.'));group('▣　Armazenamento',btn('Consultar armazenamento local',async()=>{let x=await navigator.storage?.estimate?.();alert(x?'Uso aproximado do site: '+Math.round(x.usage/1024)+' KB':'Estimativa indisponível')}));group('◇　Central de privacidade',para('Conversas são armazenadas neste navegador. No Plus, mensagens e contexto são enviados ao provedor.'));group('▤　Histórico e dados',btn('Exportar ou importar backup privado',()=>{$('#editor').close();$('#help').showModal();$('#backup').open=true}));search.oninput=()=>{for(let d of form.querySelectorAll('details'))d.hidden=!d.textContent.toLowerCase().includes(search.value.toLowerCase())};
+group('♬　Voz',btn('Abrir conversa por voz',()=>{$('#editor').close();$('#voiceStart').click()}));group('♧　Notificações',para('Notificações push ainda não estão disponíveis.'));group('♙　Segurança e login',para('O acesso à sua conta Caipir-IA é feito por e-mail. A conexão Puter é independente.'));group('◇　Segurança e bem-estar',para('Evite compartilhar dados pessoais e confira informações importantes com fontes confiáveis.'));group('⌘　Programação',para('Você pode pedir ajuda com código no chat. Não há ambiente de execução integrado.'));group('▣　Armazenamento',btn('Consultar armazenamento local',async()=>{let x=await navigator.storage?.estimate?.();alert(x?'Uso aproximado do site: '+Math.round(x.usage/1024)+' KB':'Estimativa indisponível')}));group('◇　Central de privacidade',para('Conversas são armazenadas neste navegador. No Plus, mensagens e contexto são enviados ao provedor.'));group('▤　Histórico e dados',btn('Exportar ou importar backup privado',()=>{$('#editor').close();$('#help').showModal();$('#backup').open=true}));search.oninput=()=>{for(let d of form.querySelectorAll('details'))d.hidden=!d.textContent.toLowerCase().includes(search.value.toLowerCase())};
 const menu=$('#conversationMenu');$('#chatOptions').onclick=()=>{$('#conversationTitle').textContent=cur().log[0]?.content?.slice(0,80)||'Conversa atual';menu.showModal()};const originalRender=render;render=function(){originalRender();let box=$('#historyList');let a=cur();for(let i=0;i<(a.threads||[]).length;i++){let t=a.threads[i],b=box.children[i+2];if(b&&t.archived)b.hidden=true;if(b&&t.pinned)b.textContent='📌 '+b.textContent;if(b&&t.project)b.textContent='['+t.project+'] '+b.textContent}};
 menu.addEventListener('click',async e=>{let act=e.target.dataset.act;if(!act)return;menu.close();if(busy)return alert('Aguarde a resposta terminar.');let a=cur();if(act==='new')switchThread(-1);if(act==='share'){let text=a.log.map(m=>(m.role==='user'?'Você':'CaipirIA')+': '+m.content).join('\n\n');if(!text)return;if(!confirm('Compartilhar o conteúdo desta conversa?'))return;try{if(navigator.share)await navigator.share({title:'CaipirIA',text});else await navigator.clipboard.writeText(text)}catch{}}if(act==='search'){let q=prompt('Buscar nesta conversa');if(q){let hits=[...document.querySelectorAll('#chat .bubble')].filter(b=>b.textContent.toLowerCase().includes(q.toLowerCase()));if(hits.length){hits[0].scrollIntoView({block:'center'});hits[0].animate([{background:'#777'},{background:'transparent'}],1800)}else alert('Nenhuma ocorrência nas mensagens exibidas.')}}if(act==='delete'&&confirm('Excluir esta conversa deste aparelho?')){a.log=[];a.draft='';a.project='';save();render()}if(act==='pin'||act==='archive'){if(!a.log.length)return;let t={log:a.log,draft:a.draft,project:a.project,pinned:act==='pin',archived:act==='archive'};((a.threads||(a.threads=[]))).unshift(t);a.log=[];a.draft='';a.project='';save();render()}});group('▣　Conversas arquivadas',btn('Ver conversas arquivadas',()=>{let a=cur(),ts=a.threads||[];let d=el('dialog');d.append(el('h3','','Arquivadas'));ts.forEach((t,i)=>{if(t.archived)d.append(btn(t.log[0]?.content||'Conversa',()=>{t.archived=false;save();d.close();d.remove();$('#editor').close();switchThread(i)}))});d.append(btn('Fechar',()=>{d.close();d.remove()}));document.body.append(d);d.showModal()}));})();
 </script><style>#attachLocal{font-size:25px;padding:6px}#projectBadge{font-size:12px;color:#aaa;padding:4px 12px}#localTools label{margin-top:12px}</style><script>
@@ -707,17 +735,49 @@ action('Pesquisar histórico completo',()=>{let d=panel('Pesquisar conversas'),q
 let tasks=group('Tarefas locais');tasks.append(btn('Abrir tarefas',()=>{ $('#editor').close();let d=panel('Minhas tarefas'),input=el('input'),date=el('input'),out=el('div');date.type='date';input.placeholder='Nova tarefa';let list=JSON.parse(localStorage.getItem('caipiria-tasks')||'[]');function draw(){out.replaceChildren();list.forEach((t,i)=>{let row=el('div');row.append(el('p','',(t.done?'✓ ':'')+t.name+(t.date?' — '+t.date:'')),btn(t.done?'Reabrir':'Concluir',()=>{t.done=!t.done;persist()}),btn('Excluir',()=>{list.splice(i,1);persist()}));out.append(row)})}function persist(){localStorage.setItem('caipiria-tasks',JSON.stringify(list));draw()}d.append(input,date,btn('Adicionar',()=>{if(input.value.trim()){list.push({name:input.value.trim(),date:date.value,done:false});input.value='';persist()}}),out);draw()}));
 let usage=group('Estatísticas neste aparelho');usage.append(btn('Ver utilização local',()=>{let a=cur(),all=[a,...(a.threads||[])];alert('Conversas locais: '+all.filter(t=>t.log.length).length+'\nMensagens: '+all.reduce((n,t)=>n+t.log.length,0)+'\nNão são estatísticas globais.')}));
 let tools=group('Ferramentas de arquivos');tools.append(btn('Ler PDF (texto)',()=>{let f=el('input');f.type='file';f.accept='.pdf';f.onchange=async()=>{try{let file=f.files[0];if(!file||file.size>10000000)throw Error('Escolha PDF de até 10 MB');let lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';let doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(doc.numPages,20)&&t.length<2200;i++){let p=await doc.getPage(i);t+=(await p.getTextContent()).items.map(x=>x.str).join(' ')+'\n'}if(!t.trim())throw Error('PDF sem texto selecionável');$('#editor').close();draft.value=('Analise o trecho do PDF:\n'+t).slice(0,2400);draft.oninput();statusNode.textContent='Trecho extraído, limitado a 20 páginas e 2400 caracteres. Revise antes de enviar.'}catch(e){alert('Não foi possível ler: '+e.message)}};f.click()}));
-let help=group('Ajuda e privacidade');help.append(el('p','','Termos de pesquisa são enviados ao servidor e ao provedor de busca, inclusive no Free. Free usa modelo local quando WebGPU está disponível. Plus é opcional e pode custar. Dados locais não são criptografados pelo aplicativo. Não compartilhe informações sensíveis. As tarefas não enviam alertas em segundo plano.'),btn('Baixar relatório de diagnóstico',()=>download('diagnostico.txt','CaipirIA Beta 0.15\nWebGPU: '+!!navigator.gpu+'\nOnline: '+navigator.onLine+'\nVoz: '+!!window.speechSynthesis)));
+let help=group('Ajuda e privacidade');help.append(el('p','','Termos de pesquisa são enviados ao servidor e ao provedor de busca, inclusive no Free. Free usa modelo local quando WebGPU está disponível. Plus é opcional e pode custar. Dados locais não são criptografados pelo aplicativo. Não compartilhe informações sensíveis. As tarefas não enviam alertas em segundo plano.'),btn('Baixar relatório de diagnóstico',()=>download('diagnostico.txt','CaipirIA Beta 0.15.1\nWebGPU: '+!!navigator.gpu+'\nOnline: '+navigator.onLine+'\nVoz: '+!!window.speechSynthesis)));
 $('#voiceDialog').append(btn('Interromper voz',()=>{window.speechSynthesis?.cancel();recognition?.abort();voiceState.textContent='Pausado. Toque em Falar.'}));
 const oldFormat=formatAnswer;formatAnswer=function(node,txt){oldFormat(node,txt);for(let pre of node.querySelectorAll('pre')){let code=pre.textContent;pre.before(btn('Copiar código',async()=>{try{await navigator.clipboard.writeText(code)}catch{alert('Não foi possível copiar')}}),btn('Baixar código',()=>download('codigo.txt',code)))}};
 let down=btn('↓ Última mensagem',bottom);$('footer').prepend(down);down.hidden=true;$('section').addEventListener('scroll',()=>{let s=$('section');down.hidden=s.scrollHeight-s.scrollTop-s.clientHeight<150});render();
 })();
 </script></html>
 <style>
-#dialog12.auth-modern{position:fixed;inset:0;margin:auto;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding: max(80px,env(safe-area-inset-top)) max(26px,calc((100vw - 420px)/2)) 40px; background:radial-gradient(ellipse at 50% 0%,#392b61 0%,#151321 45%,#0d0d14 100%);color:#fff;overflow:auto;box-sizing:border-box}
-#dialog12.auth-modern .close12{position:fixed;top:24px;right:24px;z-index:2}
-#dialog12.auth-modern .auth-mark{width:76px;height:76px;margin-bottom:20px}
-#dialog12.auth-modern h2{font-size:32px;margin:18px 0}
-#dialog12.auth-modern .auth-primary{min-height:56px}
-#dialog12.auth-modern .account-profile{margin-top:30px}
+#dialog12.auth-modern{position:fixed;inset:0;margin:auto;width:min(100%,530px);height:auto;max-width:none;max-height:94dvh;border:1px solid #344046;border-radius:30px;padding:0;background:#10191b;color:#eff8f4;overflow:auto;box-sizing:border-box;text-align:left;box-shadow:0 25px 100px #0009;animation:authEnter .25s ease-out}
+#dialog12 .auth-top{display:flex;align-items:center;justify-content:space-between;padding:24px 28px;gap:15px;border-bottom:1px solid #ffffff12;background:linear-gradient(110deg,#1d3332,#10191b)}
+#dialog12 .auth-wordmark{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.7px}
+#dialog12.auth-modern .auth-mark{display:grid;place-items:center;flex:none;width:39px;height:39px;margin:0;border-radius:12px;background:#b9f5d6;color:#123b31;font-size:23px;box-shadow:none}
+#dialog12.auth-modern .close12{position:static;float:none;margin:0;background:#ffffff08;color:#d4e6de;border:1px solid #ffffff20;width:42px;height:42px;min-width:42px;padding:0;font-size:26px}
+#dialog12.auth-modern .auth-panel{padding:38px 32px 30px;display:flex;flex-direction:column;align-items:stretch}
+#dialog12.auth-modern h2{font-size:clamp(27px,6vw,36px);font-weight:750;letter-spacing:-1.5px;line-height:1.14;margin:0 0 14px;text-align:left;color:#f3faf7}
+#dialog12.auth-modern .auth-sub{max-width:none;color:#a9c0b8;font-size:16px;line-height:1.55;margin:0 0 26px}
+#dialog12.auth-modern .auth-form{margin:0;width:100%}
+#dialog12.auth-modern label{display:block;text-align:left;color:#deeee7;font-weight:600;margin:0 0 8px}
+#dialog12.auth-modern input{margin:0;width:100%;background:#182527;color:#f5fbf8;border:1px solid #415752;border-radius:13px;padding:16px;min-height:56px;font-size:16px}
+#dialog12.auth-modern input:focus{border-color:#b9f5d6;box-shadow:0 0 0 3px #b9f5d626}
+#dialog12.auth-modern button:not(.close12){font-size:15px;min-height:49px;margin:12px 0 0;border-radius:13px;font-weight:650}
+#dialog12.auth-modern button.auth-primary{background:#b9f5d6;color:#14372c;border:0;min-height:56px;margin-top:16px;box-shadow:0 5px 22px #0002}
+#dialog12.auth-modern button.auth-secondary{background:#21302f;border:1px solid #405851;color:#ecf6ef}
+#dialog12.auth-modern button.auth-quiet{background:none;border:0;color:#b9d3c8;font-weight:500}
+#dialog12.auth-modern button[aria-busy=true]{opacity:.65}
+#dialog12.auth-modern .auth-hint,#dialog12.auth-modern .auth-instructions{font-size:13px;line-height:1.6;color:#a9c0b8;margin:15px 0}
+#dialog12.auth-modern .auth-email-preview{font-size:16px;font-weight:650;overflow-wrap:anywhere;background:#20332e;border:1px solid #3d5b50;border-radius:13px;padding:16px;color:#d8fbe8}
+#dialog12.auth-modern .auth-privacy{color:#91aaa0;border-top:1px solid #ffffff1a;padding-top:20px;margin:26px 0 0;font-size:12px;line-height:1.65}
+#dialog12.auth-modern .notice:not(:empty){color:#ffd5ba;background:#a55f2725;border:1px solid #a55f2766;margin:0 0 20px;padding:12px}
+#dialog12.account-modern .account-profile{margin:5px 0 0;background:#1b2a29;border-color:#344b46}
+#dialog12 .account-avatar{background:#b9f5d6;color:#14372c}
+#dialog12 .account-badge{background:#b9f5d61c;color:#b9f5d6}
+#dialog12.account-modern .account-details{border-color:#344b46}
+#dialog12.auth-modern .account-session{margin:0;color:#afddc7}
+#dialog12.account-modern button.account-logout{color:#ffc9c9;background:#442e2e;border-color:#744646}
+.light #dialog12.auth-modern{background:#f5faf7!important;color:#18302a!important;border-color:#c8dfd3}
+.light #dialog12 .auth-top{background:#e0eee5;border-color:#caddd2}
+.light #dialog12.auth-modern h2,.light #dialog12.auth-modern label{color:#18302a!important}
+.light #dialog12.auth-modern .auth-sub,.light #dialog12.auth-modern .auth-hint,.light #dialog12.auth-modern .auth-privacy,.light #dialog12.auth-modern .auth-instructions{color:#45655a}
+.light #dialog12.auth-modern input{background:#fff!important;color:#18302a!important;border-color:#adcabb}
+.light #dialog12.auth-modern button.auth-primary{background:#175c44!important;color:white!important}
+.light #dialog12.auth-modern button.auth-secondary,.light #dialog12 .account-profile,.light #dialog12 .auth-email-preview{background:#e4f2e9!important;color:#18302a!important;border-color:#c3dccf}
+.light #dialog12 .account-badge,.light #dialog12 .account-session{color:#175c44}
+.light #dialog12.auth-modern .notice:not(:empty){color:#853d16}
+@media(max-width:740px){#dialog12.auth-modern{inset:0;margin:0;width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}#dialog12 .auth-top{padding:max(20px,env(safe-area-inset-top)) 24px 20px}#dialog12.auth-modern .auth-panel{padding:clamp(30px,7vh,58px) 24px max(24px,env(safe-area-inset-bottom));max-width:470px;margin:auto}}
+@media(prefers-reduced-motion:reduce){#dialog12.auth-modern{animation:none}}
 </style>
