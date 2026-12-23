@@ -804,6 +804,17 @@ function query12(txt,a,force=false){
  if(/@|https?:\/\/|\b(quem sou eu|minha familia|minha cidade|minha casa|meu bairro|meus dados|minhas? perguntas?|minhas? mensagens?|conversa anterior|meu perfil|meu apelido|senha|password|cpf|rg|token|chave (de )?api|api key|meu endereco|telefone|meu nome|me cham(?:a|e|em|ar) de|pode me chamar|meu email|minha conta|meu login|meu codigo|meu cartao|cartao de credito|numero do cartao|minha senha|meu documento|meu whatsapp|minha localizacao|meu colegio|minha escola|minha data de nascimento|minha saude|minha religiao)\b|\d{8,}|[a-z0-9_-]{32,}/.test(t))return
  if(/^(?:eu (?:gosto|prefiro|jogo|sinto|tenho|estou|sou|moro)\b|meu |minha |meus |minhas |estou |to |me sinto |lembre|guarde|obrigad[oa]|valeu|tchau|ate logo|entendi|ok\b|sim\b|nao\b|oi\b|ola\b|eae\b|e ai\b|bom dia\b|boa (?:tarde|noite)\b)/.test(t)&&!explicit)return
  if(!explicit&&/^(?:(?:voce )?pode(?:ria)? (?:me )?)?(?:traduza|traduzir|corrija|corrigir|resuma|resumir|reescreva|reescrever|invente|inventar|crie|criar|escreva|escrever|faca um texto|fazer um texto|continue|continuar|reformule|gere uma imagem)\b/.test(t))return
+ if(!site&&/\b(?:previsao do tempo|previsao para|tempo em|tempo hoje|tempo amanha|clima|temperatura|chover|chuva|quantos graus)\b/.test(t)&&!/(?:semana|ontem|mes passado|proximos dias|historico|ano passado)/.test(t)){
+  const scope=/depois de amanha/.test(t)?'afterTomorrow':/amanha/.test(t)?'tomorrow':/\b(?:agora|neste momento|atual|quantos graus (?:esta|ta|faz))\b/.test(t)?'current':'today'
+  const cleanCity=txt.replace(/\b(?:depois de amanh[ãa]|hoje|agora|por favor|amanh[ãa])(?=\s|[?.,!]|$)/gi,' ').replace(/[?!.,]+$/g,'').replace(/\s+/g,' ').trim()
+  const city=cleanCity.replace(/\bpara (?:em|no|na) /i,'em ').match(/\b(?:em|para|no|na)\s+([\p{L}][\p{L} '-]{1,75})$/iu)?.[1]?.trim().replace(/\s+(?:para|pra)$/i,'')
+  if(city&&!/^(?:minha |meu |casa|mim|aqui|cidade de onde)/i.test(city))return {q:city,topic:'forecast',scope}
+  const last=a.log?.at(-1);
+  const prior=last?.role==='assistant'&&last.sources?.find(x=>x.kind==='forecast'&&/^https:\/\/api\.open-meteo\.com\//.test(x.url));
+  const previousCity=prior?.title?.match(/^(?:Previsão para|Temperatura atual em) ([^,·]+?)(?:,| ·)/i)?.[1]?.trim();
+  if(previousCity)return {q:previousCity,topic:'forecast',scope};
+  if(/\b(?:quantos graus|temperatura|previsao do tempo|vai chover)\b/.test(t))return {clarify:true};
+ }
  // Neural Core: only explicit requests or information likely to need fresh evidence.
  if(!explicit&&!force&&localStorage.getItem('caipiria-assistant-mode')!=='Pesquisa'){
   const n=researchNorm18(txt);
@@ -821,12 +832,6 @@ function query12(txt,a,force=false){
   return {q:fact[2],topic:'fact',scope:field,site,recent:false}
  }
  if(!wantsWeb26(txt,site,force))return
- if(!site&&/\b(?:previsao do tempo|previsao para|tempo em|tempo hoje|tempo amanha|clima|temperatura|chover|chuva|quantos graus)\b/.test(t)&&!/(?:semana|ontem|mes passado|proximos dias|historico|ano passado)/.test(t)){
-  const scope=/depois de amanha/.test(t)?'afterTomorrow':/amanha/.test(t)?'tomorrow':'today'
-  const cleanCity=txt.replace(/\b(?:depois de amanh[ãa]|hoje|agora|por favor|amanh[ãa])(?=\s|[?.,!]|$)/gi,' ').replace(/[?!.,]+$/g,'').replace(/\s+/g,' ').trim()
-  const city=cleanCity.replace(/\bpara (?:em|no|na) /i,'em ').match(/\b(?:em|para|no|na)\s+([\p{L}][\p{L} '-]{1,75})$/iu)?.[1]?.trim().replace(/\s+(?:para|pra)$/i,'')
-  if(city&&!/^(?:minha |meu |casa|mim|aqui|cidade de onde)/i.test(city))return {q:city,topic:'forecast',scope}
- }
  if(!site&&/\bminecraft\b/.test(t)&&/\b(?:ultima atualizacao|ultimas atualizacoes|versao atual|ultima versao|versao mais recente|atualizacao mais recente|nova versao)\b/.test(t)&&!/modpack|mods?|snapshot|beta|preview/.test(t)){
   return {q:'Minecraft',topic:'release',scope:/bedrock/.test(t)&&!/java/.test(t)?'bedrock':/java/.test(t)&&!/bedrock/.test(t)?'java':'both'}
  }
@@ -1010,7 +1015,8 @@ const coding=codeIntent21(txt);
 const thinking=!!query||/\b(explique|calcule|resolva|analise|compare|demonstre|planeje|equacao|problema|matematica|codigo|por que|como funciona|quantos|qual a diferenca)\b/i.test(txt.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 request.messages[0].content+='\nResponda em português quando apropriado. Não invente fatos, números ou referências; indique incertezas. Diferencie fatos de hipóteses. Se a pergunta for ambígua, peça esclarecimento. Se fontes discordarem, explique a divergência; não afirme ter verificado o que não verificou. '+(thinking?'Analise o problema com cuidado, identifique requisitos e apresente uma solução verificável. Confira unidades, datas e contradições. Não apresente suposições como fatos.':'Seja direto e preciso.');
 if(coding)request.messages[0].content='Para programação, entregue código completo e autocontido quando pedido. Confira os requisitos, estados e casos de borda. Em jogos, implemente controles, fim de partida, vitória, empate quando aplicável, reinício e bloqueio de jogadas inválidas. Não alegue que executou o código se não o executou. Se o espaço de resposta não for suficiente, avise claramente.\n'+request.messages[0].content;
-if(query){
+if(query?.clarify){stream='De qual cidade você quer saber o clima ou a temperatura?';}
+else if(query){
  if(a.memory)request.messages[0].content=request.messages[0].content.replace('Preferências informadas: '+a.memory+'\n','');
  if(typeof location!=='undefined'&&location.protocol==='file:')throw {notice:'A pesquisa precisa do site publicado. Veja o LEIA-ME.txt do pacote.'}
  statusNode.textContent=query.site?'Pesquisando em '+query.site+'…':'Pesquisando na web…'
