@@ -88,9 +88,31 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  }
  if(!site&&topic==='release'&&q==='Minecraft')return reply({results:await gameReleases(scope)})
  const within=host=>!site||host===site||host.endsWith('.'+site)
- const webQuery=site?'site:'+site+' '+q:q
+ const updates=topic==='updates'&&recent&&!headlines
+ const intent=updates?q+' novidades atualizações recentes':q
+ const webQuery=site?'site:'+site+' '+intent:intent
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
  const fromXml=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' '})[x]).replace(/\s+/g,' ').trim()
+ // Use only the fixed public release-notes URL. Fall back if the page changes or is stale.
+ if(updates&&/^chat\s?gpt$/i.test(q)&&within('help.openai.com')){
+  const url='https://help.openai.com/en/articles/6825453-chatgpt-release-notes'
+  try{
+   const response=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(3500)})
+   if(response.ok&&response.headers.get('content-type')?.includes('text/html')){
+    const html=(await response.text()).slice(0,250000)
+    const entries=[]
+    for(const m of html.matchAll(/<h1\b[^>]*>([A-Za-z]+ \d{1,2}, \d{4})<\/h1>\s*<h2\b[^>]*>(.*?)<\/h2>\s*<p\b[^>]*>(.*?)<\/p>/gis)){
+     const stamp=Date.parse(m[1]+' 00:00 UTC')
+     if(!Number.isFinite(stamp)||stamp>Date.now()||Date.now()-stamp>30*86400000)continue
+     const heading=fromXml(m[2]).slice(0,110)
+     const lead=fromXml(m[3]).split(/(?<=[.!?])\s/)[0]
+     if(heading)entries.push({stamp,text:new Date(stamp).toISOString().slice(0,10)+' — '+heading+(lead&&lead.length<156?'. '+lead:'')})
+    }
+    entries.sort((a,b)=>b.stamp-a.stamp)
+    if(entries.length)return reply({results:[{title:'ChatGPT — notas oficiais de versão',url,kind:'official-notes',publishedAt:new Date(entries[0].stamp).toISOString(),excerpt:entries.slice(0,2).map(x=>x.text).join('\n')}]})
+   }
+  }catch{}
+ }
  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  const userAgent='CaipirIA/0.25 (https://caipiria.pages.dev)'
  const providers=[]
@@ -103,7 +125,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  if(tavilyKey&&!headlines)providers.push({
   name:'tavily',url:'https://api.tavily.com/search',method:'POST',
   headers:{Authorization:'Bearer '+tavilyKey,'Content-Type':'application/json'},
-  body:JSON.stringify({query:q,search_depth:'basic',max_results:6,include_answer:false,include_raw_content:false,
+  body:JSON.stringify({query:intent,search_depth:'basic',max_results:6,include_answer:false,include_raw_content:false,
    ...(site?{include_domains:[site]}:{}),...(recent?{time_range:'week'}:{})})
  })
  const serpKey=founder&&typeof env.SERPAPI_KEY==='string'?env.SERPAPI_KEY.trim():'';
@@ -214,6 +236,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  if(/^\d{8}T\d{6}Z$/.test(x.seendate||''))date='Data de registro: '+x.seendate.slice(6,8)+'/'+x.seendate.slice(4,6)+'/'+x.seendate.slice(0,4)
  const excerpt=fromXml(x.snippet||x.description||x.extract||date).slice(0,360)
  if(!headlines&&!relevant(title,excerpt+' '+(x.alias||'')))continue
+ if(updates&&!/\b(?:novidades?|nov[ao]s?|atualiza\w*|mudanc\w*|lanc\w*|anunci\w*|estreia\w*|ganh\w*|cheg\w*|releases?|updates?|new|introduc\w*|roll(?:ing)? out|launch\w*|announc\w*|added|adds)\b/.test(normalize(title+' '+excerpt)))continue
  if(!safeEditorial(title+' '+excerpt))continue
  const publishedAt=['agencia-brasil','noticias-rss'].includes(provider.name)&&Number.isFinite(x.pub)?new Date(x.pub).toISOString():undefined;
  const stamp=provider.name==='gdelt'&&/^\d{8}T\d{6}Z$/.test(x.seendate||'')?x.seendate.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,'$1-$2-$3T$4:$5:$6Z'):'';
@@ -255,7 +278,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  function score(x){
   const title=words(x.title),hits=terms.filter(t=>title.includes(t)).length
   if(headlines)return (x.publishedAt&&fmt.format(new Date(x.publishedAt))===day?100:0)+(x.publishedAt?5:0)
-  return (x.headlineOnly||!x.excerpt?0:30)+(normalize(q)===normalize(x.title)?25:0)+hits*4+
+  return (updates&&x.publishedAt?22:0)+(x.headlineOnly||!x.excerpt?0:30)+(normalize(q)===normalize(x.title)?25:0)+hits*4+
    (paid.has(x.kind)?8:0)+(['mdn','books','science'].includes(x.kind)?12:0)-(x.kind==='wiki-en'?8:0)
  }
  pool.sort((a,b)=>score(b)-score(a))

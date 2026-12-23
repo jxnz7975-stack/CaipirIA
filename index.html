@@ -675,6 +675,7 @@ function dateQuestion20(q){return /\b(?:quando|data|ano|idade|nasceu|inicio|come
 function summarizeResearch18(rows,query,question){
  const identity=/^(?:quem (?:e|foi|era|sao)|o que (?:e|foi|era|sao)|defina)\b/.test(researchNorm18(question))
  const footer='\n\n*Resumo direto das fontes consultadas agora.'+(domainCount20(rows)<2?' A consulta encontrou apenas uma origem; não houve confirmação independente.':' Confira os links para mais detalhes.')+'*'
+ if(rows[0]?.kind==='official-notes')return 'Notas oficiais do ChatGPT (em inglês) [1]\n\n'+plainResearch18(rows[0].excerpt)
  if(query.topic==='forecast')return rows[0].excerpt+' [1]'
  if(query.topic==='release')return 'Versões estáveis mais recentes que consegui confirmar nas fontes oficiais:\n\n'+rows.map((x,i)=>'- '+x.excerpt+' ['+(i+1)+']').join('\n')+(query.scope==='both'&&rows.length===1?'\n\nNão consegui verificar a outra edição agora.':'')
  if(query.headlines)return newsAnswer20(rows,query);
@@ -748,7 +749,7 @@ function query12(txt,a,force=false){
  // Don't send private messages, pasted code, files or personal data to search providers.
  if(appReply21(txt,a)||batchQuestions19(txt).length)return
  if(t.startsWith('analise o arquivo ')||t.startsWith('analise o trecho do pdf')||t.includes('```')||txt.length>360)return
- if(/@|https?:\/\/|\b(quem sou eu|minha familia|minha cidade|minha casa|meu bairro|meus dados|minha pergunta|conversa anterior|meu perfil|meu apelido|senha|password|cpf|rg|token|chave (de )?api|api key|meu endereco|telefone|meu nome|me cham(?:a|e|em|ar) de|pode me chamar|meu email|minha conta|meu login|meu codigo|meu cartao|cartao de credito|numero do cartao|minha senha|meu documento|meu whatsapp|minha localizacao|meu colegio|minha escola|minha data de nascimento|minha saude|minha religiao)\b|\d{8,}|[a-z0-9_-]{32,}/.test(t))return
+ if(/@|https?:\/\/|\b(quem sou eu|minha familia|minha cidade|minha casa|meu bairro|meus dados|minhas? perguntas?|minhas? mensagens?|conversa anterior|meu perfil|meu apelido|senha|password|cpf|rg|token|chave (de )?api|api key|meu endereco|telefone|meu nome|me cham(?:a|e|em|ar) de|pode me chamar|meu email|minha conta|meu login|meu codigo|meu cartao|cartao de credito|numero do cartao|minha senha|meu documento|meu whatsapp|minha localizacao|meu colegio|minha escola|minha data de nascimento|minha saude|minha religiao)\b|\d{8,}|[a-z0-9_-]{32,}/.test(t))return
  if(/^(?:eu (?:gosto|prefiro|jogo|sinto|tenho|estou|sou|moro)\b|meu |minha |meus |minhas |estou |to |me sinto |lembre|guarde|obrigad[oa]|valeu|tchau|ate logo|entendi|ok\b|sim\b|nao\b|oi\b|ola\b|eae\b|e ai\b|bom dia\b|boa (?:tarde|noite)\b)/.test(t)&&!explicit)return
  if(!explicit&&/^(?:(?:voce )?pode(?:ria)? (?:me )?)?(?:traduza|traduzir|corrija|corrigir|resuma|resumir|reescreva|reescrever|invente|inventar|crie|criar|escreva|escrever|faca um texto|fazer um texto|continue|continuar|reformule|gere uma imagem)\b/.test(t))return
  if(!site&&/\b(?:previsao do tempo|previsao para|tempo em|tempo hoje|tempo amanha|clima|temperatura|chover|chuva|quantos graus)\b/.test(t)&&!/(?:semana|ontem|mes passado|proximos dias|historico|ano passado)/.test(t)){
@@ -772,21 +773,23 @@ function query12(txt,a,force=false){
 
  const current=/\b(hoje|ontem|amanha|agora|atual|atuais|atualmente|atualizada?s?|atualizado?s?|recent\w*|ultim\w*|noticia\w*|precos?|cotacao|tempo em|previsao|placar|quanto ta|quanto esta|quanto custa|ao vivo|lancamento\w*|novidades|quem ganhou|resultado do jogo|today|latest|news|onde assistir|ja saiu|em cartaz)\b/
  // Follow-up searches use public source titles, never private chat text or stored memory.
- const follow=/^(?:e (?:o |a |em |quanto |no |na )|e quanto|e quais|mais detalhes|tem mais|outro\b)/.test(t)&&a.log.at(-1)?.sources?.length
+ const follow=/^(?:mais detalhes|tem mais|outro|e (?:sobre )?isso|e quais)(?:[?!. ]*)$/.test(t)&&a.log.at(-1)?.sources?.length
  const raw=follow?txt+' '+a.log.at(-1).sources[0].title:txt
  if(/@|https?:\/\/|\b(senha|cpf|token|chave (de )?api|api key|meu endereco|telefone)\b|\d{8,}|[a-z0-9_-]{32,}/.test(norm(raw)))return
  const topic=/\b(?:livros?|obras?|romances?|bibliografia)\b/.test(t)?'books':/\b(?:estudos?|artigos? cientificos?|pesquisas? cientificas?|crossref)\b/.test(t)?'science':/\b(?:javascript|css|html|mdn|webgl|flexbox)\b/.test(t)?'code':''
  const clean=raw.replace(/(?:^|\s)site:\s*(?:[a-z0-9-]+\.)+[a-z]{2,24}(?=\s|[?!,]|$)/ig,' ')
- let q=clean.replace(/\b(?:no|pelo) google\b/gi,' ').replace(/\b(quais|quem|o que)\s+s[aã]o\b/gi,'$1 ').replace(/[^\p{L}\p{N} -]/gu,' ').split(/\s+/).filter(w=>w&&!/^(a|as|o|os|um|uma|uns|umas|de|do|da|dos|das|e|no|na|em|por|para|sobre|qual|quais|quem|quanto|quantos|que|como|me|voce|pode|pesquis\w*|busque|procure|consulte|internet|web|noticias?|ultimas?|hoje|agora|mais|favor|esta|recentes?|foi|ta|cite|fontes|com|links|verifique|confira|diga|mostre|suas|seus|fale|conte|explique|indique|recomende|recomenda|recomendar|indica|indicar|sugira|sugere|eu|funciona|saber|quero|queria|gostaria|poderia|gente|fal(a|ar)|contar|explicar|informar|sabe|conhece|sobre|assunto|informacoes|informacao|melhor(?:es)?|legal|bom|boa|bons|boas|seria|significa|significado|existe|existem|defina|é)$/.test(norm(w))).join(' ')
+ let q=clean.replace(/^onde (?:fica|ficam)\s+/i,'').replace(/\b(?:no|pelo) google\b/gi,' ').replace(/\b(quais|quem|o que)\s+s[aã]o\b/gi,'$1 ').replace(/[^\p{L}\p{N} -]/gu,' ').split(/\s+/).filter(w=>w&&!/^(a|as|o|os|um|uma|uns|umas|de|do|da|dos|das|e|no|na|em|por|para|sobre|qual|quais|quem|quanto|quantos|que|como|me|voce|pode|pesquis\w*|busque|procure|consulte|internet|web|noticias?|ultimas?|hoje|agora|mais|favor|esta|recentes?|foi|ta|cite|fontes|com|links|verifique|confira|diga|mostre|suas|seus|fale|conte|explique|indique|recomende|recomenda|recomendar|indica|indicar|sugira|sugere|eu|funciona|saber|quero|queria|gostaria|poderia|gente|fal(a|ar)|contar|explicar|informar|sabe|conhece|sobre|assunto|informacoes|informacao|melhor(?:es)?|legal|bom|boa|bons|boas|seria|significa|significado|existe|existem|defina|é)$/.test(norm(w))).join(' ')
  if(/^(?:desenho|desenhos)$/.test(norm(q)))q='desenhos animados séries de animação'
  if(topic){
   const omit=topic==='books'?/^(livros?|obras?|romances?|bibliografia|autor|autora)$/:topic==='science'?/^(estudos?|artigos?|cientific[oa]s?|crossref)$/:/^(mdn|documentacao)$/
   q=q.split(' ').filter(w=>!omit.test(norm(w))).join(' ')||q
  }
  // Keep the time constraint separate from the subject used for matching.
- if(current.test(t))q=q.split(' ').filter(w=>!/^(novidades|atualizacoes)$/.test(norm(w))).join(' ')||q
+ const updates=!topic&&/\b(?:novidades|atualizacoes|ultima atualizacao|atualizacao mais recente|o que mudou)\b/.test(t)
+ if(updates)q=q.replace(/^(?:atualiza[cç][aã]o|mudou)\s+/i,'')
+ if(current.test(t)||updates)q=q.split(' ').filter(w=>!/^(novidades|atualizacoes)$/.test(norm(w))).join(' ')||q
  if(!q||q.length<2)return
- return {q:q.slice(0,180),site,topic,recent:current.test(t)||Boolean(follow&&current.test(norm(a.log.at(-2)?.content||'')))}
+ return {q:q.slice(0,180),site,topic:updates?'updates':topic,recent:updates||current.test(t)||Boolean(follow&&current.test(norm(a.log.at(-2)?.content||'')))}
 }
 
 // Calculadora aritmética restrita: nunca executa código fornecido pelo usuário.
@@ -857,6 +860,17 @@ function batchQuestions19(txt){
 }
 function appReply21(txt,profile){
  const t=researchNorm18(txt);
+ const asksSearch=/^(?:me diz |me diga )?(?:a?onde|de onde|como|em (?:que|quais) sites?) (?:que )?(?:voce|vc|tu|a caipiria) (?:(?:ta|esta|costuma|anda) )?(?:pesquisa|pesquisando|pesquisou|busca|buscando|buscou|consulta|consultou|tirou|encontrou)(?: (?:isso|essa informacao|essas informacoes|as informacoes|as respostas|suas respostas|as minhas perguntas|minhas perguntas|a minha pergunta|minha pergunta|na internet|na web|agora|isso tudo))*$/.test(t)
+ if(asksSearch||/^(?:quais (?:sao |foram )?(?:as |suas |as suas )?(?:fontes|sites|buscadores)(?: (?:que )?(?:voce |vc |tu )?(?:usa|usou|consultou|pesquisou))?|qual (?:a |e a |foi a )?fonte|de onde veio isso|onde pesquisou|voce (?:usou|usa) (?:a |o )?(?:tavily|google))$/.test(t)){
+  const last=profile.log?.at(-1)
+  const refs=links12(last?.role==='assistant'?last.sources:[])
+  const intro='Quando preciso de informações atuais, faço uma busca automática e mostro os links em Fontes.'
+  if(!refs.length)return intro+' A resposta anterior não tem fontes registradas aqui. Não fiz outra pesquisa para responder a esta pergunta.'
+  const names={tavily:'Tavily',serpapi:'Google via SerpApi',brave:'Brave',google:'Google', 'noticias-rss':'Google Notícias','official-notes':'notas oficiais da OpenAI'}
+  const engines=[...new Set(refs.map(x=>names[x.kind]).filter(v=>typeof v==='string'))]
+  const sites=[...new Set(refs.map(x=>x.sourceHost||new URL(x.url).hostname))]
+  return intro+' Na resposta anterior, consultei '+sites.join(', ')+'.'+(engines.length?' A busca usou '+engines.join(' e ')+'.':'')+' Não fiz uma nova busca agora.'
+ }
  if(/^(?:qual (?:foi|era|e) (?:a )?minha (?:ultima pergunta|pergunta anterior)|o que eu perguntei (?:anteriormente|antes|por ultimo|na (?:ultima|pergunta anterior))|qual (?:foi|era) (?:a )?pergunta que eu fiz antes)$/.test(t)){
   const prev=[...(profile.log||[])].reverse().find(m=>m.role==='user');
   return prev?'Sua pergunta anterior foi: '+prev.content:'Ainda não há uma pergunta anterior nesta conversa.';
@@ -921,6 +935,7 @@ if(query){
  statusNode.textContent='Comparando resultados…'
  const domainCount=domainCount20(rows);
  request.messages[0].content+='\nHá '+domainCount+' domínios distintos nos resultados. Compare os trechos, não trate repetição como confirmação independente. Se houver apenas uma origem, informe essa limitação. Não confunda trecho de busca com leitura integral.';
+ if(query.topic==='updates')request.messages[0].content+='\nResuma em português as mudanças concretas com as datas disponíveis. Diferencie lançamento gradual de disponibilidade geral. Não substitua novidades por uma definição do produto. Se faltar data, informe isso.'
  const evidence=rows.map((x,i)=>'['+(i+1)+'] '+x.title+' '+(x.sourceHost||new URL(x.url).hostname)+' '+(x.excerpt||'')).join('\n')
  snippets=summarizeResearch18(rows,query,txt)
  if(['forecast','release'].includes(query.topic)||query.catalog==='anime'||query.headlines||['books','science'].includes(rows[0].kind)||(rows[0].kind==='mdn'&&/documentacao|site:developer/i.test(normalized+' '+txt))||rows.every(x=>x.headlineOnly))stream=snippets
