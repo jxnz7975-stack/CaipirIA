@@ -372,8 +372,8 @@ async function mediaDetails209(env,title,type,year){
  const x=await get(kind+'/'+hits[0].id,{append_to_response:'videos,watch/providers,release_dates,content_ratings'});
  const cert=kind==='movie'?x.release_dates?.results?.find(r=>r.iso_3166_1==='BR')?.release_dates?.map(r=>r.certification):[x.content_ratings?.results?.find(r=>r.iso_3166_1==='BR')?.rating];
  if(x.adult||!cert?.some(c=>['L','Livre','0','10','12','14','16'].includes(c))||cert.some(c=>c==='18'))return reply({item:null});
- const br=x['watch/providers']?.results?.BR;const trailer=x.videos?.results?.find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.official&&/^[\w-]{11}$/.test(v.key));
- return reply({item:{poster:/^\/[a-zA-Z0-9_.-]+$/.test(x.poster_path||'')?'https://image.tmdb.org/t/p/w342'+x.poster_path:null,rating:x.vote_count>0?x.vote_average?.toFixed(1):null,votes:x.vote_count,genres:(x.genres||[]).map(g=>g.name),overview:x.overview?.slice(0,600),providers:(br?.flatrate||[]).map(v=>v.provider_name),url:'https://www.themoviedb.org/'+kind+'/'+x.id,watch:br?.link?.startsWith('https://www.themoviedb.org/')?br.link:null,trailer:trailer?'https://www.youtube.com/watch?v='+trailer.key:null}});
+ const br=x['watch/providers']?.results?.BR;const pick=vs=>vs?.find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.official&&/^[\w-]{11}$/.test(v.key));let trailer=pick(x.videos?.results);if(!trailer){try{const en=await get(kind+'/'+x.id+'/videos',{language:'en-US'});trailer=pick(en.results)}catch{}}
+ return reply({item:{poster:/^\/[a-zA-Z0-9_.-]+$/.test(x.poster_path||'')?'https://image.tmdb.org/t/p/w342'+x.poster_path:null,rating:x.vote_count>0?x.vote_average?.toFixed(1):null,votes:x.vote_count,genres:(x.genres||[]).map(g=>g.name),overview:x.overview?.slice(0,600),providers:(br?.flatrate||[]).map(v=>({name:v.provider_name,logo:/^\/[a-zA-Z0-9_.-]+$/.test(v.logo_path||'')?'https://image.tmdb.org/t/p/w92'+v.logo_path:null})),url:'https://www.themoviedb.org/'+kind+'/'+x.id,watch:br?.link?.startsWith('https://www.themoviedb.org/')?br.link:null,trailer:trailer?'https://www.youtube.com/watch?v='+trailer.key:null}});
 }
 
 export async function onRequest({request:req,env}){
