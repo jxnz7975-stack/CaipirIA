@@ -804,6 +804,13 @@ function query12(txt,a,force=false){
  if(/@|https?:\/\/|\b(quem sou eu|minha familia|minha cidade|minha casa|meu bairro|meus dados|minhas? perguntas?|minhas? mensagens?|conversa anterior|meu perfil|meu apelido|senha|password|cpf|rg|token|chave (de )?api|api key|meu endereco|telefone|meu nome|me cham(?:a|e|em|ar) de|pode me chamar|meu email|minha conta|meu login|meu codigo|meu cartao|cartao de credito|numero do cartao|minha senha|meu documento|meu whatsapp|minha localizacao|meu colegio|minha escola|minha data de nascimento|minha saude|minha religiao)\b|\d{8,}|[a-z0-9_-]{32,}/.test(t))return
  if(/^(?:eu (?:gosto|prefiro|jogo|sinto|tenho|estou|sou|moro)\b|meu |minha |meus |minhas |estou |to |me sinto |lembre|guarde|obrigad[oa]|valeu|tchau|ate logo|entendi|ok\b|sim\b|nao\b|oi\b|ola\b|eae\b|e ai\b|bom dia\b|boa (?:tarde|noite)\b)/.test(t)&&!explicit)return
  if(!explicit&&/^(?:(?:voce )?pode(?:ria)? (?:me )?)?(?:traduza|traduzir|corrija|corrigir|resuma|resumir|reescreva|reescrever|invente|inventar|crie|criar|escreva|escrever|faca um texto|fazer um texto|continue|continuar|reformule|gere uma imagem)\b/.test(t))return
+ // Neural Core: only explicit requests or information likely to need fresh evidence.
+ if(!explicit&&!force&&localStorage.getItem('caipiria-assistant-mode')!=='Pesquisa'){
+  const n=researchNorm18(txt);
+  const request=/^(?:(?:voce|vc|tu) (?:sabe|pode me dizer) |me (?:diga|fala|fale|mostre) )?(?:qual|quais|quem|quando|onde|quanto|quantos|como|o que|que dia|vai chover|ja saiu|noticias|previsao|cotacao|placar|preco|ultimas|me recomenda)\b/.test(n);
+  const fresh=/\b(?:hoje|ontem|amanha|agora|atual\w*|recent\w*|ultim\w*|noticias|manchetes|precos?|cotacao|previsao|placar|quanto custa|quanto ta|quanto esta|ao vivo|onde assistir|ja saiu|em cartaz|vai chover|novidades|quem ganhou|disponivel|lancamento)\b/.test(n);
+  if(!request||!fresh)return;
+ }
  const birthday=birthdayQuery(txt)
  if(birthday)return {...birthday,site}
  if(/\b(?:aniversario|nasceu|data de nascimento)\b/.test(researchNorm18(txt))&&/\b(?:ele|ela|dele|dela|amigo|amiga|irmao|irma|mae|pai)\b/.test(researchNorm18(txt)))return
@@ -998,7 +1005,7 @@ try{
 let stream
 const calculated=exactMath14(txt);
 const normalized=researchNorm18(txt);
-const query=calculated===null?query12(txt,a):null;
+const query=calculated===null&&!codeIntent21(txt)?query12(txt,a):null;
 const coding=codeIntent21(txt);
 const thinking=!!query||/\b(explique|calcule|resolva|analise|compare|demonstre|planeje|equacao|problema|matematica|codigo|por que|como funciona|quantos|qual a diferenca)\b/i.test(txt.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 request.messages[0].content+='\nResponda em português quando apropriado. Não invente fatos, números ou referências; indique incertezas. Diferencie fatos de hipóteses. Se a pergunta for ambígua, peça esclarecimento. Se fontes discordarem, explique a divergência; não afirme ter verificado o que não verificou. '+(thinking?'Analise o problema com cuidado, identifique requisitos e apresente uma solução verificável. Confira unidades, datas e contradições. Não apresente suposições como fatos.':'Seja direto e preciso.');
@@ -1072,7 +1079,7 @@ if(mode==='free'&&calculated===null&&stream===undefined&&typeof cloudAllowed25==
   let room=15000-sys.content.length-last.content.length
   const context=[]
   for(let i=hist.length-2;i>=0;i-=2){const cost=hist[i].content.length+hist[i+1].content.length;if(cost>room)break;room-=cost;context.unshift(hist[i],hist[i+1])}
-  const data=await api12('generate',{messages:[sys,...context,last],mode:document.getElementById("evolutionMode")?.value!=="auto"?document.getElementById("evolutionMode")?.value:coding?"code":thinking?"think":"chat"},ctrl.signal)
+  const data=await api12('generate',{messages:[sys,...context,last],mode:(document.getElementById("evolutionMode")?.value||"auto")!=="auto"?document.getElementById("evolutionMode")?.value:coding?"code":thinking?"think":"chat"},ctrl.signal)
   if(typeof data.answer!=='string'||!data.answer.trim())throw Error('empty')
   stream=data.answer;usedCloud25=true;actualModel=data.model||"Nuvem"
  }catch(e){if(job!==current)return;throw {notice:'Modelo online indisponível: '+(e.message||'falha de conexão')+'. Confira a conta, a chave e os limites gratuitos. Nenhuma resposta de IA foi gerada.'}}
@@ -1165,7 +1172,7 @@ if(asksOwner||(ownerSession&&/^(?:quem (?:sou eu|eu sou)|qual (?:e )?(?:o )?meu 
  draft.value='';cur().draft='';draft.oninput();save();if(batch19)batch19.privateReply=privateOwnerReply();else privateOwnerReply();return;
 }
 let fixed=appReply21(t,cur())||'';
-if(/^(oi+|ola|eae|e ai|bom dia|boa tarde|boa noite)( tudo bem)?$/.test(identity))fixed='Oi! O que tu quer saber hoje?'
+if(/^(oi+|ola|eae|e ai|bom dia|boa tarde|boa noite)( tudo bem)?$/.test(identity))fixed=identity.includes('tudo bem')?'Tudo certo por aqui! E contigo?':'Oi! Como você tá?'
 else if(/^(qual e (o )?seu nome|como voce se chama|qual seu nome)$/.test(identity)) fixed='Meu nome é CaipirIA.';
 else if(/^(voce e o chatgpt|voce e chatgpt)$/.test(identity)) fixed='Sou a CaipirIA, um aplicativo que utiliza modelos de inteligência artificial de terceiros.';
 else if(/^(quando voce foi criada|quando a caipiria foi criada|quando te criaram)$/.test(identity)) fixed='A CaipirIA foi criada em 21 de dezembro de 2026.';
@@ -1200,7 +1207,23 @@ function voicePhase(text,phase){voiceState.textContent=text;voiceDialog.dataset.
 function nextListen(){clearTimeout(voiceTimer);voiceTimer=setTimeout(listenVoice,450)}
 function listenVoice(){if(!voiceActive||busy||batch19||listening)return;if(window.speechSynthesis?.speaking){nextListen();return;}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){voicePhase('Microfone indisponível neste navegador.','idle');return}const r=recognition=new R();const epoch=voiceEpoch;let received=false,failed=false;listening=true;r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=3;r.onstart=()=>{if(epoch===voiceEpoch)voicePhase('Ouvindo…','listen')};r.onend=()=>{if(recognition!==r)return;listening=false;if(voiceActive&&epoch===voiceEpoch&&!received&&!failed){voicePhase('Sua vez','idle');nextListen()}};r.onerror=e=>{failed=true;if(epoch===voiceEpoch&&recognition===r)voicePhase('Microfone: '+e.error+'. Toque para tentar novamente.','idle')};r.onresult=e=>{if(epoch!==voiceEpoch||!voiceActive||received||recognition!==r)return;received=true;const t=Array.from(e.results).map(x=>x[0].transcript).join(' ').trim();if(!t){listening=false;recognition=null;try{r.abort()}catch{}nextListen();return;}$('#voiceText').textContent=t;voicePhase('Pensando…','think');draft.value=t;$('#composer').requestSubmit()};try{r.start()}catch{listening=false;voicePhase('Toque para iniciar o microfone.','idle')}}
 let neuralAudio=null, neuralAbort=null, neuralURL=null;
-function cancelNeural(){neuralAbort?.abort();neuralAbort=null;if(neuralAudio){neuralAudio.pause();neuralAudio=null}if(neuralURL){URL.revokeObjectURL(neuralURL);neuralURL=null}}
+let eggAudioContext=null,eggAudioStop=null;
+function syncEggAudio(audio){
+ eggAudioStop?.();
+ const glass=document.querySelector('#voiceOrb .orbGlass');
+ if(!glass)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  eggAudioContext ||= new AC();
+  const ctx=eggAudioContext,source=ctx.createMediaElementSource(audio),analyser=ctx.createAnalyser();
+  analyser.fftSize=256;source.connect(analyser);analyser.connect(ctx.destination);ctx.resume().catch(()=>{});
+  const samples=new Uint8Array(analyser.fftSize);let frame=0,level=0;
+  const tick=()=>{analyser.getByteTimeDomainData(samples);let sum=0;for(const v of samples)sum+=((v-128)/128)**2;level=.7*level+.3*Math.min(1,Math.sqrt(sum/samples.length)*5);glass.style.setProperty('--real-voice-level',level);frame=requestAnimationFrame(tick)};
+  const stop=()=>{cancelAnimationFrame(frame);glass.style.removeProperty('--real-voice-level');glass.classList.remove('real-audio');try{source.disconnect();analyser.disconnect()}catch{};if(eggAudioStop===stop)eggAudioStop=null};
+  glass.classList.add('real-audio');eggAudioStop=stop;audio.addEventListener('ended',stop,{once:true});audio.addEventListener('error',stop,{once:true});tick();
+ }catch{}
+}
+function cancelNeural(){eggAudioStop?.();neuralAbort?.abort();neuralAbort=null;if(neuralAudio){neuralAudio.pause();neuralAudio=null}if(neuralURL){URL.revokeObjectURL(neuralURL);neuralURL=null}}
 async function voiceError(response){
  const result=await response.json().catch(()=>null);
  const hint={401:'Entre na sua conta.',403:'Use a conta fundadora.',503:'Confira a configuração da voz neural.',502:'Falha ao acessar o serviço de voz.'};
@@ -1264,7 +1287,7 @@ async function voiceReply(answer){
  if(!r.ok)throw await voiceError(r);
  if(!r.headers.get('content-type')?.includes('audio/'))throw Error('Resposta sem áudio')
  const blob=await r.blob();if(epoch!==voiceEpoch||controller.signal.aborted)return;
- neuralURL=URL.createObjectURL(blob);const audio=neuralAudio=new Audio(neuralURL);voicePhase('Respondendo…','speak');
+ neuralURL=URL.createObjectURL(blob);const audio=neuralAudio=new Audio(neuralURL);voicePhase('Respondendo…','speak');syncEggAudio(audio);
  await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(Error('Falha ao reproduzir áudio'));controller.signal.addEventListener('abort',resolve,{once:true});audio.play().catch(reject)});
  if(epoch!==voiceEpoch)return;URL.revokeObjectURL(neuralURL);neuralURL=null;neuralAudio=null;
  }
@@ -1950,3 +1973,5 @@ html body #dialog12.auth-modern :is(.auth-sub,.auth-hint,.auth-privacy,.auth-ins
 html body :is(input,textarea,select){accent-color:var(--bright)}
 html body #voiceDialog .orbGlass svg{filter:drop-shadow(0 0 5px var(--halo))}
 </style>
+
+<style>#voiceOrb .orbGlass.real-audio{animation:none!important;transform:scale(calc(1 + var(--real-voice-level,0)*.10));}#voiceOrb .orbGlass.real-audio svg{animation:none!important;opacity:calc(.25 + var(--real-voice-level,0)*.75)}@media(prefers-reduced-motion:reduce){#voiceOrb .orbGlass.real-audio{transform:none}}</style>
