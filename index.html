@@ -982,7 +982,7 @@ function gameIntent203(txt){
 }
 function siteIntent204(txt){
  const t=researchNorm18(txt);
- return /\b(?:site|sites|website|pagina|paginas|landing page|portfolio|dashboard|loja virtual|aplicativo web|web app)\b/.test(t)&&/\b(?:crie|criar|cria|gere|gerar|faca|fazer|faz|monte|desenvolva|desenvolver|programe|construa|quero|corrija|conserte|melhore|adicione|atualize)\b/.test(t)&&!/\b(?:recomende|noticias|pesquise|encontre)\b/.test(t);
+ return /\b(?:site|sites|website|pagina|paginas|landing page|portfolio|dashboard|loja virtual|aplicativo web|web app|aplicativo|app|calculadora|ferramenta|painel|interface|editor|quiz|agenda|catalogo|formulario|player|visualizador|sistema|prototipo|infografico interativo)\b/.test(t)&&/\b(?:crie|criar|cria|gere|gerar|faca|fazer|faz|monte|desenvolva|desenvolver|programe|construa|quero|corrija|conserte|melhore|adicione|atualize)\b/.test(t)&&!/\b(?:recomende|noticias|pesquise|encontre)\b/.test(t);
 }
 function codeIntent21(txt){
  if(siteIntent204(txt))return true;
@@ -1034,16 +1034,23 @@ try{
 let stream
 const calculated=exactMath14(txt);
 const normalized=researchNorm18(txt);
-const query=calculated===null&&!codeIntent21(txt)?query12(txt,a):null;
+const previousHtml=htmlArtifacts(a.log.filter(m=>m.role==='assistant').at(-1)?.content||'').at(-1);
+const revision=!!previousHtml&&/^(?:melhore|melhora|corrija|conserte|adicione|coloque|mude|troque|atualize|deixe|arrume|refaca)\b/.test(normalized);
+const query=calculated===null&&!revision&&!codeIntent21(txt)?query12(txt,a):null;
 const coding=codeIntent21(txt);
 const gaming=gameIntent203(txt);
-const webProject=siteIntent204(txt)&&!gaming;
+const webProject=(siteIntent204(txt)||revision)&&!gaming;
 const artifactProject=gaming||webProject;
 const thinking=!!query||/\b(explique|calcule|resolva|analise|compare|demonstre|planeje|equacao|problema|matematica|codigo|por que|como funciona|quantos|qual a diferenca)\b/i.test(txt.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 request.messages[0].content+='\nResponda em português quando apropriado. Não invente fatos, números ou referências; indique incertezas. Diferencie fatos de hipóteses. Se a pergunta for ambígua, peça esclarecimento. Se fontes discordarem, explique a divergência; não afirme ter verificado o que não verificou. '+(thinking?'Analise o problema com cuidado, identifique requisitos e apresente uma solução verificável. Confira unidades, datas e contradições. Não apresente suposições como fatos.':'Seja direto e preciso.');
 if(coding)request.messages[0].content='Para programação, entregue código completo e autocontido quando pedido. Confira os requisitos, estados e casos de borda. Em jogos, implemente controles, fim de partida, vitória, empate quando aplicável, reinício e bloqueio de jogadas inválidas. Não alegue que executou o código se não o executou. Se o espaço de resposta não for suficiente, avise claramente.\n'+request.messages[0].content;
 if(gaming)request.messages[0].content='GAME STUDIO: Crie um jogo original conforme o pedido, em um único documento HTML completo, com CSS e JavaScript embutidos. Entregue um bloco html com DOCTYPE, head, body e fechamento html. Priorize uma experiência realmente jogável: menu ou instruções, controles de toque e teclado, interface responsiva, feedback visual, objetivo, progressão e reinício conforme o gênero. Use Canvas ou DOM conforme necessário, gráficos procedurais e recursos internos, sem bibliotecas externas, sem rede, sem dependências e sem placeholders. Ajuste o escopo ao orçamento de saída para terminar o documento. Não afirme ter testado o jogo.\n'+request.messages[0].content;
 if(webProject)request.messages[0].content='WEB STUDIO: Entregue um site completo em um único bloco HTML com DOCTYPE, head, body e fechamento html, CSS e JS internos. Planeje a estrutura conforme o pedido. Crie identidade visual coerente, hierarquia tipográfica, espaçamento, contraste, navegação e layout responsivo sem rolagem horizontal. Use HTML semântico, labels, foco visível e controles acessíveis. Implemente de verdade todos os botões, menus, filtros e interações prometidos; confira IDs, seletores, eventos e estados vazios. Use SVG inline ou CSS para elementos visuais; não dependa de CDN, imagens remotas, APIs ou rede na prévia. Não simule pagamentos, autenticação real ou envio de dados como se funcionassem: explique quando exigem backend. Evite placeholders e links vazios. Revise mentalmente a sintaxe e os fluxos antes de entregar; reduza o escopo se necessário para concluir o HTML. Não alegue ter executado testes. Em alterações, devolva o documento completo preservando as funções anteriores disponíveis no contexto.\n'+request.messages[0].content;
+if(artifactProject){
+const design='DESIGN STUDIO: Escolha uma direção visual original adequada ao tema e público. Defina tokens CSS de cor, tipografia, espaçamento e raios; use uma grade consistente, contraste legível, títulos expressivos, espaços negativos e composição intencional. Evite aparência de formulário genérico, excesso de cartões, gradientes aleatórios, emojis como substitutos de ícones e textos de preenchimento. Use SVG inline original para ícones e ilustrações; em jogos desenhe cenários, personagens, sombras, animações e feedback visual coerentes, não apenas retângulos sem identidade. Em dashboards use gráficos SVG com escalas e dados demonstrativos identificados; em ferramentas priorize fluxo de trabalho e estados de erro, vazio e sucesso. Inclua foco visível, toque confortável, layout mobile-first, movimento moderado e prefers-reduced-motion. Confira navegação, ações, proporções e legibilidade em telas estreitas. Preserve funções existentes em revisões. Entregue somente um projeto completo, sem dependências externas, priorizando acabamento e funcionamento em vez de quantidade. Não invente testes executados.';
+request.messages[0].content=design+'\n'+request.messages[0].content;
+if(revision)request.messages.at(-1).content=txt+'\nProjeto anterior a revisar:\n'+previousHtml;
+}
 if(query?.clarify){stream='De qual cidade você quer saber o clima ou a temperatura?';}
 else if(query){
  if(a.memory)request.messages[0].content=request.messages[0].content.replace('Preferências informadas: '+a.memory+'\n','');
@@ -1109,11 +1116,11 @@ if(mode==='free'&&calculated===null&&stream===undefined&&typeof cloudAllowed25==
  const ctrl=new AbortController(),cancel=()=>ctrl.abort(),timer=setTimeout(cancel,artifactProject?180000:60000)
  current.ctrl.signal.addEventListener('abort',cancel,{once:true})
  try{
-  const last={...request.messages.at(-1),content:request.messages.at(-1).content.slice(0,6500)},sys={role:'system',content:request.messages[0].content.slice(0,6200)}
+  const last={...request.messages.at(-1),content:request.messages.at(-1).content.slice(0,artifactProject?60000:6500)},sys={role:'system',content:request.messages[0].content.slice(0,6200)}
   const hist=query?[]:request.messages.slice(1,-1).slice(-8)
-  let room=15000-sys.content.length-last.content.length
+  let room=(artifactProject?75000:15000)-sys.content.length-last.content.length
   const context=[]
-  for(let i=hist.length-2;i>=0;i-=2){const cost=hist[i].content.length+hist[i+1].content.length;if(cost>room)break;room-=cost;context.unshift(hist[i],hist[i+1])}
+  for(let i=hist.length-2;i>=0;i-=2){const cost=hist[i].content.length+hist[i+1].content.length;if(cost>room||hist[i].content.length>(artifactProject?60000:6500)||hist[i+1].content.length>(artifactProject?60000:6500))break;room-=cost;context.unshift(hist[i],hist[i+1])}
   const data=await api12('generate',{messages:[sys,...context,last],mode:gaming?"game":webProject?"web":(document.getElementById("evolutionMode")?.value||"auto")!=="auto"?document.getElementById("evolutionMode")?.value:coding?"code":thinking?"think":"chat"},ctrl.signal)
   if(typeof data.answer!=='string'||!data.answer.trim())throw Error('empty')
   stream=data.answer;usedCloud25=true;actualModel=data.model||"Nuvem"
@@ -1128,7 +1135,7 @@ let loadTimer
 try{local=await Promise.race([localEngine(current),new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(Error('local preparation timeout')),snippets?12000:120000)})])}catch(error){if(!snippets)throw error;stream=snippets}finally{clearTimeout(loadTimer)}
 if(job!==current)return;
 statusNode.textContent=thinking?'Analisando e preparando revisão…':'Respondendo…';watch();
-const messages=[request.messages[0],...(query?[]:request.messages.slice(1,-1).slice(-6)),request.messages.at(-1)].map(m=>({...m,content:m.content.slice(0, m.role==='system'?3500:4500)}));
+const messages=[request.messages[0],...(query?[]:request.messages.slice(1,-1).slice(-6)),request.messages.at(-1)].map(m=>({...m,content:m.content.slice(0, m.role==='system'?(artifactProject?6200:3500):(artifactProject?24000:4500))}));
 if(local){stream=await local.chat.completions.create({messages,stream:true,max_tokens:query?320:artifactProject?4096:coding?1800:thinking?900:650,temperature:0.3});}
 }else{watch();statusNode.textContent=thinking?'Pensando…':'Respondendo…';if(thinking)request.messages[0].content+='\nAntes de finalizar, revise cálculos, premissas e consistência com as fontes disponíveis. Declare limites e divergências. Apresente a conclusão e os passos úteis.';stream=await puter.ai.chat(query?[request.messages[0],request.messages.at(-1)]:request.messages,false,{model:'openai/gpt-4.1-mini',stream:true,max_tokens:artifactProject?8192:coding?4096:thinking?4096:2048,signal:current.ctrl.signal})}
 if(job!==current)return
