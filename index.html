@@ -342,7 +342,18 @@ function addHtmlArtifacts(node,txt){
  const play=el('button','','Abrir prévia / jogar');play.type='button';play.onclick=()=>{const d=document.createElement('dialog');d.className='htmlPlayDialog';const close=el('button','','Fechar');close.type='button';close.onclick=()=>d.close();const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.title='Prévia isolada do HTML';frame.referrerPolicy='no-referrer';const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';frame.srcdoc=html.replace(/<head\b[^>]*>/i,m=>m+policy);if(!/<head\b[^>]*>/i.test(html))frame.srcdoc=policy+html;d.append(close,frame);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()};const source=el('details','');const summary=el('summary','','Ver código HTML');const pre=el('pre','',html);source.append(summary,pre);card.append(download,play,source);node.append(card);
  }
 }
+
+function stripMedia209(t){return String(t||'').replace(/^\s*\[\[MEDIA\|(?:movie|tv|anime|game)\|[^\r\n|\]]{1,120}\|(?:0|\d{4})\]\]\s*$/gm,'').trim()}
+function mediaCards209(node,raw){
+ const rows=[...String(raw).matchAll(/^\s*\[\[MEDIA\|(movie|tv|anime|game)\|([^\r\n|\]]{1,120})\|(0|\d{4})\]\]\s*$/gm)].slice(0,3);if(!rows.length)return;
+ const group=el('div','media209');group.append(el('strong','','Recomendações'));
+ for(const [,type,title,year] of rows){const card=el('article','mediaCard209'),body=el('div','mediaBody209');body.append(el('strong','',title),el('small','',({movie:'Filme',tv:'Série',anime:'Anime',game:'Jogo'})[type]+(year==='0'?'':' · '+year)));card.append(body);group.append(card);
+ const button=el('button','','Consultar detalhes');button.type='button';body.append(button);button.onclick=async()=>{button.disabled=true;button.textContent='Consultando…';try{const d=await api12('mediaDetails',{q:title,genre:type,year:Number(year)},AbortSignal.timeout(12000));if(!d.item)throw Error('Sem resultado confirmado');const x=d.item;button.remove();if(x.poster&&/^https:\/\/image\.tmdb\.org\/t\/p\/w342\/[a-zA-Z0-9_.-]+$/.test(x.poster)){const img=document.createElement('img');img.src=x.poster;img.alt='Capa de '+title;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();card.prepend(img)}if(x.rating!=null)body.append(el('small','','TMDB: '+x.rating+'/10 · '+x.votes+' votos'));if(x.genres?.length)body.append(el('small','',x.genres.join(' · ')));if(x.overview)body.append(el('p','',x.overview));body.append(el('small','',x.providers?.length?'Streaming por assinatura no Brasil: '+x.providers.join(', ')+' (JustWatch/TMDB)':'Streaming no Brasil não confirmado.'));for(const [label,url] of [['Ficha TMDB',x.url],['Trailer oficial',x.trailer],['Onde assistir',x.watch]]){if(!url)continue;const a=el('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)}}catch{button.textContent='Detalhes indisponíveis · tentar novamente';button.disabled=false}};
+ }node.append(group);
+}
+
 function formatAnswer(node,txt){
+ txt=stripMedia209(txt);
  node.textContent=txt;
  if(!globalThis.marked||!globalThis.DOMPurify){addHtmlArtifacts(node,txt);return;}
  const math=[];
@@ -574,6 +585,7 @@ a.prompt,a.memory?'Preferências informadas: '+a.memory:'',
 'Responda ao pedido mais recente diretamente. Use as mensagens anteriores para entender referências, inclusive pedidos de continuação. Corrija erros anteriores sem repeti-los. Respeite pedidos de formato e detalhe. Pergunte se faltar um dado essencial. A CaipirIA possui ferramenta de pesquisa online, que o aplicativo aciona quando necessário. Não invente uma data de corte do modelo nem diga que o aplicativo não tem internet. Não alegue ter feito pesquisa se não recebeu resultados. Não invente fatos, fontes, pesquisas ou testes. Diga quando faltar informação atual. Mantenha as respostas apropriadas para adolescentes. Não facilite atividades perigosas, conteúdo sexual explícito, apostas, consumo de substâncias ou práticas de autolesão. Em saúde, segurança, finanças ou direito, não dê orientações de alto risco com base em trechos insuficientes; explique limites e indique fontes qualificadas.',
 'Em perguntas com várias partes, identifique cada item e responda a todos na ordem, usando títulos ou numeração. Quando pedirem cálculos, mostre fórmulas, substituições, resultados e unidades; quando pedirem demonstração, apresente uma justificativa verificável e diferencie prova de afirmação. Confira aritmética, consistência e cobertura dos itens antes de finalizar. Não omita partes para resumir, salvo pedido explícito. Use Markdown padrão para títulos, listas, tabelas e código; use LaTeX entre delimitadores de matemática. Evite perguntas finais genéricas. Se não puder demonstrar algo, declare a limitação.',
  'Quando o usuário solicitar um jogo ou site HTML jogável, entregue um documento HTML completo em um único bloco de código html, com CSS e JavaScript integrados, sem dependências externas quando possível. O aplicativo oferece download e prévia isolada para documentos completos.',
+ 'Em recomendações, priorize gostos explicitamente informados e explique brevemente por que cada opção combina. Para filmes, séries, animes e jogos, use títulos em negrito e ano quando souber. Não invente notas, disponibilidade, capas ou trailers. Evite perguntas finais genéricas.',
  'Data local do usuário: '+new Date().toLocaleDateString('pt-BR')
 ].filter(Boolean).join('\n')
 let context=[],budget=18000
@@ -747,7 +759,8 @@ function summarizeResearch18(rows,query,question){
  return 'Encontrei material relacionado a **'+plainResearch18(query.q)+'**, mas os trechos disponíveis não são suficientes para responder com precisão. Consulte as fontes abaixo.'
 }
 function render12(m,parent){
- const bubble=message(m.role,m.content,parent);bubble.chatEntry=m
+ const bubble=message(m.role,m.role==='assistant'?stripMedia209(m.content):m.content,parent);bubble.chatEntry=m
+ if(m.role==='assistant')mediaCards209(bubble,m.content)
  if(m.model)bubble.append(el('small','',m.model))
  const links=links12(m.sources)
  if(!links.length)return
@@ -1038,6 +1051,8 @@ const previousHtml=htmlArtifacts(a.log.filter(m=>m.role==='assistant').at(-1)?.c
 const revision=!!previousHtml&&/^(?:melhore|melhora|corrija|conserte|adicione|coloque|mude|troque|atualize|deixe|arrume|refaca)\b/.test(normalized);
 const query=calculated===null&&!revision&&!codeIntent21(txt)&&!siteIntent204(txt)&&!gameIntent203(txt)?query12(txt,a):null;
 const coding=codeIntent21(txt);
+const mediaRequest=/\b(filmes?|series?|animes?|jogos?)\b/.test(normalized)&&/\b(recomend\w*|indic\w*|sugir\w*|sugest\w*|melhores|assistir|jogar)\b/.test(normalized);
+if(mediaRequest&&!query&&!revision&&!coding&&!siteIntent204(txt)&&!gameIntent203(txt)){request.messages[0].content='RECOMENDAÇÕES: após a resposta normal, acrescente até 3 linhas isoladas no formato [[MEDIA|movie|Klaus|2019]] (tipos movie, tv, anime, game; título real e ano de lançamento ou 0 se desconhecido). Não use o formato para outros assuntos. Não inclua URLs ou dados inventados.\n'+request.messages[0].content;}
 const gaming=gameIntent203(txt);
 const webProject=(siteIntent204(txt)||revision)&&!gaming;
 const artifactProject=gaming||webProject;
@@ -1165,7 +1180,7 @@ function finish(content){
  clearTimeout(current.timer);job=null
  let pane=$('section'),top=pane.scrollTop,follow=pane.scrollHeight-top-pane.clientHeight<100
  a.log.push({role:'user',content:txt},{role:'assistant',content,sources,model:usedCloud25&&content!==snippets?actualModel:''})
- a.draft='';save();lock(false);render();if(!follow)pane.scrollTop=top;voiceReply(voiceActive&&sources.length?voiceSummary(content,txt):content)
+ a.draft='';save();lock(false);render();if(!follow)pane.scrollTop=top;voiceReply(voiceActive&&sources.length?voiceSummary(stripMedia209(content),txt):stripMedia209(content))
 }
 }
 
@@ -2018,3 +2033,5 @@ html body #voiceDialog .orbGlass svg{filter:drop-shadow(0 0 5px var(--halo))}
 </style>
 
 <style>#voiceOrb .orbGlass.real-audio{animation:none!important;transform:scale(calc(1 + var(--real-voice-level,0)*.10));}#voiceOrb .orbGlass.real-audio svg{animation:none!important;opacity:calc(.25 + var(--real-voice-level,0)*.75)}@media(prefers-reduced-motion:reduce){#voiceOrb .orbGlass.real-audio{transform:none}}</style>
+
+<style>.media209{display:grid;gap:10px;margin:16px 0}.mediaCard209{display:flex;gap:12px;padding:12px;border:1px solid var(--stroke);border-radius:16px;background:var(--plate);min-width:0}.mediaCard209 img{width:88px;aspect-ratio:2/3;object-fit:cover;border-radius:9px;align-self:flex-start}.mediaBody209{display:grid;gap:6px;min-width:0;flex:1}.mediaBody209 small{color:var(--softText)}.mediaBody209 p{font-size:.9em;margin:0}.mediaBody209 button,.mediaBody209 a{border:1px solid var(--stroke);border-radius:9px;padding:8px;text-align:left;color:var(--bright);background:transparent;overflow-wrap:anywhere}.mediaBody209 button:disabled{opacity:.6}</style>
