@@ -609,7 +609,7 @@ else if(/429|rate.limit/i.test(code))reason='Limite temporário atingido. Aguard
 else if(/timeout/i.test(code))reason='O serviço demorou para responder. Tua pergunta ficou salva.'
 else if(/empty/i.test(code))reason='A IA não retornou texto. Tente reformular a pergunta.'
 else if(/model.not.found|unsupported.model/i.test(code))reason='O modelo não está disponível no Puter neste momento.'
-if(err?.notice)reason=err.notice;if(batch19&&!/credit|balance|quota|payment|402|fund|spending|auth|401|403|permission|429/i.test(code))batch19.failure=reason;stop(reason);state()
+if(err?.notice)reason=err.notice;if(batch19&&!/credit|balance|quota|payment|402|fund|spending|auth|401|403|permission|429/i.test(code))batch19.failure=reason;stop(reason);state();statusNode.textContent=reason;
 let retry=el('button','','Tentar de novo');retry.onclick=()=>$('#composer').requestSubmit()
 statusNode.append(retry);if(voiceActive)voicePhase(reason,'idle')
 }
@@ -1025,7 +1025,7 @@ async function retrySubject27(query,signal){
 async function run(txt){
 const a=cur(),request=buildMessages(a,txt)
 const current=job={ctrl:new AbortController()}
-function watch(){clearTimeout(current.timer);current.timer=setTimeout(()=>{if(job===current){if(snippets){try{if(mode==='free')engine?.interruptGenerate()}catch{};current.ctrl.abort();finish(snippets)}else fail(Error('timeout'))}},60000)}
+function watch(){clearTimeout(current.timer);current.timer=setTimeout(()=>{if(job===current){if(snippets){try{if(mode==='free')engine?.interruptGenerate()}catch{};current.ctrl.abort();finish(snippets)}else fail(Error('timeout'))}},current.artifact?180000:60000)}
 lock(true);statusNode.textContent='';a.draft=txt;save();draft.value='';draft.style.height='43px'
 $('#actions')?.remove();$('.chips').hidden=true
 message('user',txt);let bubble=message('assistant','');bubble.className='bubble waiting';bottom()
@@ -1036,11 +1036,12 @@ const calculated=exactMath14(txt);
 const normalized=researchNorm18(txt);
 const previousHtml=htmlArtifacts(a.log.filter(m=>m.role==='assistant').at(-1)?.content||'').at(-1);
 const revision=!!previousHtml&&/^(?:melhore|melhora|corrija|conserte|adicione|coloque|mude|troque|atualize|deixe|arrume|refaca)\b/.test(normalized);
-const query=calculated===null&&!revision&&!codeIntent21(txt)?query12(txt,a):null;
+const query=calculated===null&&!revision&&!codeIntent21(txt)&&!siteIntent204(txt)&&!gameIntent203(txt)?query12(txt,a):null;
 const coding=codeIntent21(txt);
 const gaming=gameIntent203(txt);
 const webProject=(siteIntent204(txt)||revision)&&!gaming;
 const artifactProject=gaming||webProject;
+current.artifact=artifactProject;
 const thinking=!!query||/\b(explique|calcule|resolva|analise|compare|demonstre|planeje|equacao|problema|matematica|codigo|por que|como funciona|quantos|qual a diferenca)\b/i.test(txt.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 request.messages[0].content+='\nResponda em português quando apropriado. Não invente fatos, números ou referências; indique incertezas. Diferencie fatos de hipóteses. Se a pergunta for ambígua, peça esclarecimento. Se fontes discordarem, explique a divergência; não afirme ter verificado o que não verificou. '+(thinking?'Analise o problema com cuidado, identifique requisitos e apresente uma solução verificável. Confira unidades, datas e contradições. Não apresente suposições como fatos.':'Seja direto e preciso.');
 if(coding)request.messages[0].content='Para programação, entregue código completo e autocontido quando pedido. Confira os requisitos, estados e casos de borda. Em jogos, implemente controles, fim de partida, vitória, empate quando aplicável, reinício e bloqueio de jogadas inválidas. Não alegue que executou o código se não o executou. Se o espaço de resposta não for suficiente, avise claramente.\n'+request.messages[0].content;
@@ -1112,7 +1113,7 @@ if(voiceActive&&query)request.messages[0].content+='\nComece com a resposta dire
 if(voiceActive&&!artifactProject)request.messages[0].content+='\nModo voz: responda em português brasileiro natural, com no máximo três frases curtas, sem emojis, Markdown ou listas longas. Se não encontrar uma pessoa, peça apenas uma informação específica para esclarecer. Não mande o usuário pesquisar sozinho. Responda à última pergunta, sem retomar assuntos antigos não solicitados.';
 if(query&&snippets&&mode==='plus'&&(!session()||!plusConfirmed))stream=snippets;
 if(mode==='free'&&calculated===null&&stream===undefined&&typeof cloudAllowed25==='function'&&cloudAllowed25()){
- statusNode.textContent='Selecionando modelo gratuito…'
+ statusNode.textContent=artifactProject?'Criando projeto HTML — pode levar até 3 minutos…':'Selecionando modelo gratuito…'
  const ctrl=new AbortController(),cancel=()=>ctrl.abort(),timer=setTimeout(cancel,artifactProject?180000:60000)
  current.ctrl.signal.addEventListener('abort',cancel,{once:true})
  try{
@@ -1124,7 +1125,7 @@ if(mode==='free'&&calculated===null&&stream===undefined&&typeof cloudAllowed25==
   const data=await api12('generate',{messages:[sys,...context,last],mode:gaming?"game":webProject?"web":(document.getElementById("evolutionMode")?.value||"auto")!=="auto"?document.getElementById("evolutionMode")?.value:coding?"code":thinking?"think":"chat"},ctrl.signal)
   if(typeof data.answer!=='string'||!data.answer.trim())throw Error('empty')
   stream=data.answer;usedCloud25=true;actualModel=data.model||"Nuvem"
- }catch(e){if(job!==current)return;throw {notice:'Modelo online indisponível: '+(e.message||'falha de conexão')+'. Confira a conta, a chave e os limites gratuitos. Nenhuma resposta de IA foi gerada.'}}
+ }catch(e){if(job!==current)return;throw {notice:'Modelo online indisponível: '+(ctrl.signal.aborted?'tempo limite de geração atingido':e.message||'falha de conexão')+'. Confira a conta, a chave e os limites gratuitos. Nenhuma resposta de IA foi gerada.'}}
  finally{clearTimeout(timer);current.ctrl.signal.removeEventListener('abort',cancel)}
  if(job!==current)return
 }
