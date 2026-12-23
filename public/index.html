@@ -1759,245 +1759,187 @@ html.light body.gold12 header #title{color:var(--bright)!important}
 <script>
 (()=>{
 if(!/^\/inicio\/?$/.test(location.pathname))return
+document.title='Conheça a CaipirIA'
 const host=document.createElement('div')
 host.id='inicioCaipiria'
-host.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#120f29;isolation:isolate'
+host.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000'
+for(const n of document.body.children)if(n.matches('main,aside,footer,header,button,section'))n.inert=true
 document.body.append(host)
 const root=host.attachShadow({mode:'open'})
 root.innerHTML=`
 <style>
-:host{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;color:#fffaf6;text-align:left}
+:host{color-scheme:dark;font:16px/1.55 Arial,Helvetica,sans-serif;text-align:left;color:#f7f7f7;letter-spacing:-.012em}
 *{box-sizing:border-box}
-.page{height:100%;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;background:#100e21;scrollbar-width:thin;scrollbar-color:#574a71 #14132c}
-button,input{font:inherit;color:inherit;border:0;background:none}
-button{cursor:pointer;transition:background .2s,transform .2s}
-button:hover{transform:translateY(-2px)}
-:focus-visible{outline:3px solid #ffcd88;outline-offset:4px}
-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
-.hero{position:relative;isolation:isolate;min-height:max(735px,100svh);display:flex;flex-direction:column;background:linear-gradient(#151534,#554993 48%,#ee988c 75%,#19162e)}
-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-nav,.wrap{width:min(1160px,90%);margin:auto}
-nav,.brand,.links,.open,.chips,.chips button,.ask,.bottom,.foot{display:flex;align-items:center}
-nav{margin:0 auto;justify-content:space-between;padding:26px 0}
-.brand{font-size:24px;font-weight:750;letter-spacing:-1.3px;gap:10px}
-.mark{height:36px;width:29px;position:relative;border-radius:50% 50% 48% 48% / 62% 62% 39% 39%;background:radial-gradient(ellipse at 35% 23%,#625f87,#131023 45%,#04030b 79%);border:1px solid #cbc2ed;box-shadow:inset -2px -2px 4px #cb9fff88}
-.mark:after,.mark:before{content:'';position:absolute;top:43%;left:30%;width:3px;height:8px;border-radius:10px;background:#fff3cf;box-shadow:0 0 7px #ffd793}
-.mark:after{left:62%}
-.links{gap:32px;margin-left:-10px}
-.links button{font-size:14px;color:#dfdbea;padding:9px 0}
-.links button:first-child{color:white;border-bottom:2px solid #ffcf91}
-.links button:hover{color:#ffdaab}
-.open{gap:12px;background:#ffffff12;border:1px solid #ffffff50;border-radius:30px;padding:11px 20px;font-size:14px;font-weight:600}
-.open:hover,.chips button:hover{background:#ffffff30}
-.center{margin:auto;width:min(94%,820px);text-align:center;padding:20px 0 92px}
-.mascot{position:relative;margin:0 auto 22px;width:clamp(120px,17vh,184px);aspect-ratio:1}
-.egg{position:absolute;inset:2% 10%;background:radial-gradient(ellipse at 36% 19%,#5c587a 0%,#282741 23%,#0d0b1b 49%,#040411 72%,#463459 88%);box-shadow:inset 4px 4px 8px #c1bdff80,inset -5px -4px 10px #ffaed5aa,inset 0 -3px 3px #ffdaac,0 0 48px #e7bbff66;border:1px solid #eadbffb3;border-radius:50% 50% 49% 49% / 61% 61% 40% 40%;animation:float 5s ease-in-out infinite}
-.egg:before{content:'';position:absolute;width:25%;height:8%;background:#e4dfffaa;filter:blur(1.8px);border-radius:50%;top:16%;left:18%;transform:rotate(-48deg)}
-.eyes{position:absolute;top:45%;left:30%;width:40%;height:19%;display:flex;justify-content:space-between;animation:blink 6s infinite}
-.eyes i{width:22%;border-radius:100px;background:#fff9df;box-shadow:0 0 7px #fff0d3,0 0 22px #ffa97a}
-.spark{position:absolute;color:#ffe0a1;font-size:32px;line-height:1;text-shadow:0 0 14px #ffdea3;left:-14%;top:34%}
-.spark:nth-child(3){left:100%;top:9%;font-size:23px}
-.spark:last-child{left:112%;top:57%;font-size:15px}
-@keyframes float{50%{transform:translateY(-7px)}}
-@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.06)}}
-h1,h2,p{margin:0}
-h1{font-size:clamp(46px,5.5vw,82px);line-height:1.08;letter-spacing:-.057em;font-weight:600;text-shadow:0 3px 24px #32224944}
-em{font:italic 1.1em/1.02 Georgia,serif;color:#ffdc9b;letter-spacing:-.055em}
-.lede{font-size:clamp(16px,1.4vw,20px);margin:16px auto 32px;color:#fff6fc;text-shadow:0 1px 7px #24134399}
-.ask{margin:auto;width:min(100%,688px);border-radius:25px;background:#17142ceb;box-shadow:0 12px 38px #19113644,inset 0 1px #fff2;border:1px solid #ded0ff99;padding:11px 12px 11px 24px;gap:10px}
-.ask:focus-within{border-color:#ffe4aa;box-shadow:0 0 0 3px #ffe4aa30}
-.ask input{min-width:0;flex:1;outline:none;font-size:17px;padding:8px 0}
-input::placeholder{color:#c3bdd3}
-.round{border-radius:50%;height:48px;width:48px;display:grid;place-items:center;background:#ffffff12}
-.round svg{width:24px;height:24px}
-.send{background:#ffda98;color:#21162e}
-.send:hover{background:#ffe6b9}
-.chips{gap:9px;justify-content:center;flex-wrap:wrap;margin-top:17px}
-.chips button{border:1px solid #fff5;color:#fffaf8;border-radius:22px;background:#2b2048aa;backdrop-filter:blur(12px);font-size:14px;gap:8px;padding:10px 16px}
-.chips svg{color:#ffdfad;width:17px;height:17px}
-.bottom{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);gap:8px;font-size:13px;color:#eee4ff}
-.bottom:hover{transform:translate(-50%,3px)}
-.wrap{max-width:1040px;padding:96px 0}
-h2{font-size:clamp(32px,4vw,52px);font-weight:550;letter-spacing:-.05em}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:38px 0 110px}
-article{padding:26px;background:linear-gradient(140deg,#242039,#191629);border:1px solid #ffffff17;border-radius:24px}
-article svg{width:30px;height:30px;color:#ffda98}
-h3{font-size:21px;letter-spacing:-.04em;margin:28px 0 10px}
-article p,details p{color:#c5bed8;line-height:1.65}
-article button{margin-top:23px;padding:0;color:#ffdc9b;font-size:15px;font-weight:600}
-details,.foot{border-bottom:1px solid #ffffff21}
-summary{cursor:pointer;list-style:none;padding:24px 0;font-size:18px}
+.page{height:100%;overflow:auto;background:black;overscroll-behavior:contain;scroll-behavior:smooth;scroll-padding-top:82px}
+a,button{color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;background:transparent;border:0;text-decoration:none;padding:0}
+a:hover,button:hover{color:#bdbdbd}
+:focus-visible{outline:2px solid white;outline-offset:5px}
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.row,.actions,.meta,.link,.bar,.listen,.cta{display:flex;align-items:center}
+header{position:sticky;top:0;background:#000f;z-index:3;justify-content:space-between;padding:0 5vw;height:72px}
+.brand{font-size:24px;letter-spacing:-1.2px;font-weight:650}
+.actions button{display:grid;place-items:center;width:44px;height:44px;color:#aaa}
+.actions button:hover{color:white}
+.actions{gap:4px;margin-right:-11px}
+.panel{position:absolute;right:5vw;top:64px;width:min(340px,90vw);background:#202020;border:1px solid #414141;padding:14px;border-radius:16px;box-shadow:0 18px 40px #0008}
+.panel button,.panel a{display:block;width:100%;padding:10px;text-align:left;border-radius:7px}
+.panel button:hover,.panel a:hover{background:#303030;color:white}
+.panel input{background:#101010;border:1px solid #666;color:white;font:inherit;width:100%;padding:10px 12px;border-radius:9px}
+main{width:min(89.3%,760px);margin:auto;padding-bottom:90px}
+.intro{text-align:center;padding:clamp(62px,9vh,112px) 0 76px}
+.meta{justify-content:center;gap:20px;font-size:16px}
+.meta span{color:#999}
+h1{font-size:clamp(32px,6.4vw,78px);line-height:1.12;font-weight:450;letter-spacing:-.055em;margin:52px 0 48px}
+.cta{width:fit-content;margin:auto;color:#090909;background:#f5f5f5;border-radius:40px;font-weight:500;padding:14px 26px;gap:7px;transition:background .18s}
+.cta:hover{background:#d5d5d5;color:black}
+.cta svg{width:17px;height:17px}
+.link{gap:5px;width:fit-content;margin:34px auto 0}
+.link svg{width:15px;height:15px}
+.card{background:#202020;border-radius:12px;padding:32px 36px 38px;font-size:18px;line-height:1.6}
+.row{gap:17px}
+hr{border:none;border-top:1px solid #4a4a4a;margin:25px 0}
+p{margin:0}
+.more{margin-top:23px;display:flex;align-items:center;gap:13px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#999}
+.more svg{width:16px}
+.bar{border-top:1px solid #252525;margin-top:92px;padding-top:19px;justify-content:space-between;gap:10px;font-size:16px}
+.listen,.share{display:flex;align-items:center;gap:12px}
+.round{background:#252525;width:39px;height:39px;display:grid;place-items:center;border-radius:50%}
+.round svg{fill:currentColor;stroke:none;width:17px}
+.time{color:#bdbdbd;border-left:1px solid #343434;padding-left:15px}
+article{margin:80px 0 60px;font-size:21px;line-height:1.6;letter-spacing:-.022em}
+article p{margin:20px 0}
+h2{font-size:1.65em;font-weight:500;letter-spacing:-.045em;line-height:1.15;margin:60px 0 20px}
+details{border-bottom:1px solid #303030;font-size:.94em}
+summary{cursor:pointer;list-style:none;padding:20px 0}
 summary::-webkit-details-marker{display:none}
-summary:after{content:'+';float:right;color:#ffda98}
+summary:after{content:'+';float:right}
 details[open] summary:after{content:'−'}
-details p{padding:0 30px 24px 0;max-width:750px}
-.foot{justify-content:space-between;padding-top:58px;border:0}
-@media(max-width:720px){
-.links{display:none}nav{padding:18px 0}.brand{font-size:21px}.open{padding:9px 14px;font-size:13px;gap:7px}
-.hero{min-height:max(675px,100svh)}.center{width:91%;padding:6px 0 85px}
-.mascot{width:clamp(98px,15svh,138px);margin-bottom:14px}
-h1{font-size:clamp(38px,9.7vw,53px)}em{display:block;font-size:1.38em}
-.lede{max-width:315px;line-height:1.44;margin:13px auto 22px;text-wrap:balance}
-.ask{padding:8px 8px 8px 15px;border-radius:21px;gap:6px}.ask input{font-size:16px}.round{width:41px;height:41px}
-.chips{gap:7px;margin-top:12px}.chips button{font-size:12px;padding:8px 11px;gap:6px}.chips svg{width:15px}
-.bottom{white-space:nowrap;bottom:16px}
-.features{grid-template-columns:1fr;margin:20px 0 60px}.wrap{padding:60px 0}summary{font-size:16px}
+details p{color:#c1c1c1;margin:0 20px 22px 0}
+output{display:block;font-size:14px;color:#ccc;text-align:right;overflow-wrap:anywhere}
+output:not(:empty){padding-top:14px}
+[hidden]{display:none!important}
+@media(max-width:710px){
+header{height:48px;padding:0 5.35vw}.brand{font-size:18px}.actions{gap:0}.actions button{width:36px}.actions svg{width:15px;height:15px}.panel{top:46px}
+.intro{padding:35px 0 38px}.meta{font-size:clamp(12px,3.18vw,16px);gap:14px}
+h1{font-size:8.3vw;margin:30px 0 29px;letter-spacing:-.046em}
+.cta{padding:10px 19px;font-size:clamp(13px,3.15vw,16px);gap:5px}.cta svg{width:14px;height:14px}
+.link{margin-top:26px;font-size:clamp(13px,3.15vw,16px)}
+.card{padding:18px 18px 26px;font-size:clamp(14px,3.32vw,17px);border-radius:8px}
+.row{gap:11px}.row svg{width:15px}hr{margin:16px 0}.more{margin-top:15px;gap:10px}
+.bar{margin-top:68px;padding-top:14px;font-size:clamp(12px,3.15vw,16px)}
+.listen,.share{gap:9px}.round{width:30px;height:30px}.round svg,.share svg{width:15px}.time{padding-left:9px}
+article{margin-top:68px;font-size:clamp(16px,3.63vw,19px)}h2{margin-top:44px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){.page{scroll-behavior:auto}}
 </style>
 <div class="page">
-<div class="hero" id="topo">
-<canvas aria-hidden="true"></canvas>
-<nav aria-label="Principal">
-<div class="brand"><i class="mark"></i>CaipirIA</div>
-<div class="links"><button data-to="topo">Início</button><button data-to="recursos">Recursos</button><button data-to="duvidas">Dúvidas</button></div>
-<button class="open" data-chat>Abrir chat <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
-</nav>
-<div class="center">
-<div class="mascot" aria-hidden="true"><div class="egg"><span class="eyes"><i></i><i></i></span></div><span class="spark">✦</span><span class="spark">✦</span><span class="spark">✦</span></div>
-<h1>Oi, eu sou a <em>CaipirIA</em></h1>
-<p class="lede">Bora tirar uma dúvida, criar algo ou só bater um papo?</p>
-<form class="ask">
-<input aria-label="Sua pergunta" placeholder="Pergunte aqui…" maxlength="2400" autocomplete="off" enterkeyhint="send">
-<button type="button" class="round" data-voice aria-label="Conversar por voz" title="Conversar por voz"><svg viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-15v12M21 10v4" stroke-width="2.4"/></svg></button>
-<button type="submit" class="round send" aria-label="Enviar mensagem" title="Enviar mensagem"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
-</form>
-<div class="chips">
-<button data-prompt="Quais são as principais notícias de hoje?"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>Pesquisar</button>
-<button data-prompt="Me ajude a estudar "><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 0-5-2-10 0zM12 6v13"/></svg>Estudar</button>
-<button data-prompt="Me dê ideias criativas para "><svg viewBox="0 0 24 24"><path d="M10 2q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10ZM20 2v5m-2.5-2.5h5"/></svg>Criar ideias</button>
+<header>
+<button class="brand" data-go="topo">CaipirIA</button>
+<div class="actions">
+<button aria-label="Pesquisar no site" aria-expanded="false" data-panel="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
+<button aria-label="Menu" aria-expanded="false" data-panel="menu"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 4v16"/></svg></button>
 </div>
+<div class="panel" hidden>
+<input type="search" placeholder="Pesquisar nesta página" aria-label="Pesquisar nesta página">
+<nav></nav>
 </div>
-<button class="bottom" data-to="recursos">Conheça a CaipirIA <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+</header>
+<main id="topo">
+<div class="intro">
+<div class="meta"><time datetime="2026-12-21">21 de dezembro de 2026</time><span>Produto</span></div>
+<h1>Conheça a CaipirIA</h1>
+<a class="cta" href="/">Experimente a CaipirIA <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<button class="link" data-go="recursos">Veja o que a CaipirIA pode fazer <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
 </div>
-<div class="wrap" id="recursos">
-<h2>Por onde a gente <em>começa?</em></h2>
-<div class="features">
-<article><h3>Pesquisa na web</h3><p>Pergunte sobre um assunto atual e confira os links das fontes usadas na resposta.</p><button data-prompt="Quais são as principais notícias de hoje?">Ver notícias →</button></article>
-<article><h3>Conversa por voz</h3><p>Fale pelo microfone e ouça uma resposta curta. Os detalhes ficam no chat.</p><button data-voice>Conversar por voz →</button></article>
-<article><h3>Ideias e estudos</h3><p>Peça exemplos, treine para uma prova ou transforme uma ideia em um roteiro.</p><button data-prompt="Crie um roteiro curto sobre ">Criar roteiro →</button></article>
+<div class="card">
+<div class="row"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l2 2m0-5v5h-5M21 13a9 9 0 0 1-16 5l-2-2m0 5v-5h5"/></svg><p>A CaipirIA agora pesquisa na internet e resume as respostas por voz.</p></div>
+<hr>
+<p>Quer conhecer as últimas mudanças?</p>
+<button class="more" data-go="novidades"><svg viewBox="0 0 24 24"><path d="M4 5v5a4 4 0 0 0 4 4h12m-5-5 5 5-5 5"/></svg>Notas de atualização</button>
 </div>
-<h2 id="duvidas">Dúvidas <em>frequentes</em></h2>
-<details><summary>Preciso criar uma conta?</summary><p>Você pode começar como visitante. Para entrar em uma conta, abra o chat e toque em Entrar.</p></details>
-<details><summary>A CaipirIA pesquisa em todas as respostas?</summary><p>A busca é automática quando a pergunta pede informações da internet. Você também pode pedir uma pesquisa diretamente. Confira as fontes antes de usar informações importantes.</p></details>
-<details><summary>Como funciona a conversa por voz?</summary><p>Toque no botão com as ondas de áudio e permita o uso do microfone. O reconhecimento pode usar serviços do navegador. Se não estiver disponível, use o teclado.</p></details>
-<details><summary>O que acontece com minhas mensagens?</summary><p>O histórico fica neste navegador. As buscas enviam termos ao servidor e às fontes de pesquisa. Modelos na nuvem podem receber mensagens e contexto conforme suas configurações. Evite compartilhar dados pessoais.</p></details>
-<div class="foot"><div class="brand"><i class="mark"></i>CaipirIA</div><button class="open" data-chat>Abrir chat ↗</button></div>
-</div></div>`
-const one=s=>root.querySelector(s),page=one('.page'),input=one('input')
-root.querySelectorAll('article').forEach((card,i)=>card.prepend(one(['.chips svg','[data-voice] svg','.chips button:last-child svg'][i]).cloneNode(true)))
-function landscape(){
- const canvas=one('canvas'),g=canvas.getContext('2d')
- const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2)
- canvas.width=w*d;canvas.height=h*d;g.scale(d,d)
- let seed=416
- const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- function fill(c){g.fillStyle=c;g.fill()}
- function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);fill(c)}
- function line(x,y,X,Y,c,l=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=l;g.stroke()}
- function glow(x,y,r,c){const a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,c);a.addColorStop(1,'transparent');dot(x,y,r,a)}
- function gradient(y,Y,stops){const a=g.createLinearGradient(0,y,0,Y);stops.forEach(([p,c])=>a.addColorStop(p,c));return a}
- const sky=gradient(0,h,[[0,'#111330'],[.22,'#302961'],[.44,'#6a529e'],[.58,'#bc779f'],[.69,'#ffa884'],[.76,'#ffda98'],[1,'#6e487e']])
- g.fillStyle=sky;g.fillRect(0,0,w,h)
- glow(w*.5,h*.27,h*.4,'#8071f45c')
- for(let i=0;i<w*.33;i++){
-  const x=rand()*w,y=rand()*h*.57,r=.25+rand()**4*1.25
-  dot(x,y,r,'rgba(255,242,225,'+(.2+rand()*.65)+')')
-  if(r>1.39){glow(x,y,8,'#ffd79670');line(x,y-4,x,y+4,'#fff9',.7);line(x-3,y,x+3,y,'#fff9',.7)}
+<div class="bar">
+<button class="listen"><span class="round"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg></span><span class="label">Ouvir artigo</span><span class="time"></span></button>
+<button class="share"><svg viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 2-2a5 5 0 0 1 7 7l-3 3a5 5 0 0 1-6 0m2 2-2 2a5 5 0 0 1-7-7l3-3a5 5 0 0 1 6 0"/></svg>Compartilhar</button>
+</div>
+<output aria-live="polite"></output>
+<article>
+<p>A CaipirIA é uma assistente de inteligência artificial que conversa em português. Você pode escrever uma pergunta ou falar pelo microfone e continuar a conversa do jeito que preferir.</p>
+<section id="recursos"><h2>O que você pode fazer</h2>
+<p>Está estudando? Peça uma explicação com exemplos do dia a dia. Depois, peça um exercício para conferir se entendeu o assunto.</p>
+<p>Quando precisar de informações recentes, peça uma pesquisa. A CaipirIA pode consultar a internet e mostrar os links usados na resposta. Confira as fontes antes de tomar decisões importantes.</p>
+<p>Para conversar por voz, abra o chat e toque no botão com as ondas de áudio. Permita o uso do microfone no navegador. Você pode interromper a resposta a qualquer momento.</p></section>
+<section id="novidades"><h2>Notas de atualização</h2>
+<p>A versão 1.5 trouxe respostas faladas mais curtas para pesquisas. Você pode ouvir o essencial e ler os detalhes no chat.</p>
+<p>Quando uma busca geral não traz resultados, a CaipirIA pode simplificar os termos e tentar novamente. Se responder sem verificação online, ela avisa.</p></section>
+<section id="duvidas"><h2>Dúvidas frequentes</h2>
+<details><summary>Preciso criar uma conta?</summary><p>Você pode começar como visitante. Para acessar sua conta, abra o chat e toque em Entrar.</p></details>
+<details><summary>Onde ficam as conversas?</summary><p>O histórico fica no navegador. Pesquisas enviam termos ao servidor e às fontes consultadas. Modelos na nuvem podem receber mensagens e contexto conforme suas configurações. Evite compartilhar dados pessoais.</p></details>
+<details><summary>Posso usar a voz no celular?</summary><p>Sim, em navegadores compatíveis. O reconhecimento de voz pode usar serviços do navegador.</p></details>
+</section>
+</article>
+</main>
+</div>`
+const el=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)]
+const panel=el('.panel'),input=el('input'),out=el('output')
+const normalize=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+function close(){panel.hidden=true;all('[data-panel]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function results(){
+ const nav=el('nav')
+ nav.replaceChildren()
+ for(const s of [el('main'),...all('article section')]){
+  const title=s.querySelector('h1,h2').textContent
+  if(!normalize(s.id==='topo'?title+' '+el('.card').textContent:s.textContent).includes(normalize(input.value.trim())))continue
+  const b=document.createElement('button');b.textContent=title;b.dataset.go=s.id;nav.append(b)
  }
- const sunX=w*.805,sunY=h*.614
- glow(sunX,sunY,h*.34,'#ffba72aa');glow(sunX,sunY,h*.14,'#ffdc88b0')
- dot(sunX,sunY,Math.min(w*.048,h*.064),'#fff0b9')
- for(let i=0;i<52;i++){
-  const x=rand()*w,y=h*(.46+rand()*.24),size=rand()*w*.09
-  g.beginPath();g.moveTo(x-size,y);g.quadraticCurveTo(x,y-size*.09,x+size,y);g.quadraticCurveTo(x,y+size*.03,x-size,y);fill('#ffd0a82b')
- }
- for(let i=0;i<8;i++){
-  const x=w*(.035+rand()*(w<500?.115:.155)),y=h*(.5+rand()*.105),r=rand()*5+2
-  g.beginPath();g.moveTo(x-r,y-r*.35);g.quadraticCurveTo(x-r*.3,y-r*.45,x,y);g.quadraticCurveTo(x+r*.35,y-r*.65,x+r,y-r*.55);g.strokeStyle='#352852';g.lineWidth=1.35;g.stroke()
- }
- const s=Math.min(w/1150,h/800)
- function tree(x,y,a,col){
-  line(x,y,x,y-a*.79,col,a*.066)
-  for(let k=0;k<20;k++)dot(x+(rand()-.5)*a*.41,y-a*(.52+rand()*.36),a*(.06+rand()*.11),col)
- }
- function house(x,y,a){
-  g.save();g.translate(x,y);g.scale(a,a)
-  g.fillStyle='#291c41';g.fillRect(-41,-30,81,32);g.fillRect(20,-54,7,21)
-  g.beginPath();g.moveTo(-49,-28);g.lineTo(-26,-49);g.lineTo(24,-49);g.lineTo(48,-28);fill('#201934')
-  g.beginPath();g.moveTo(-41,-28);g.lineTo(-25,-44);g.lineTo(-9,-28);g.lineTo(-9,0);g.lineTo(-41,0);fill('#523052')
-  for(const u of [-31,4,24]){g.fillStyle='#ffcf7f';g.fillRect(u,-21,8,11);line(u+4,-21,u+4,-10,'#8c543e');glow(u+4,-15,16,'#ffa74755')}
-  g.restore()
- }
- function mill(x,y,a){
-  const col='#302041'
-  g.save();g.translate(x,y);g.scale(a,a)
-  for(let j of [-1,1])line(j*10,0,j*2,-72,col,2.5)
-  for(let j=0;j<4;j++){line(-9+j*2,-j*17,7-j*2,-17-j*17,col);line(9-j*2,-j*17,-7+j*2,-17-j*17,col)}
-  g.translate(0,-77)
-  for(let i=0;i<12;i++){g.rotate(Math.PI/6);line(0,0,0,22,col,1.2);g.beginPath();g.moveTo(0,9);g.lineTo(0,25);g.lineTo(8,23);g.lineTo(3,9);fill(col)}
-  g.restore()
- }
- for(let j=0;j<6;j++){
-  const col=['#ae6889','#855380','#613f73','#422e61','#271e44','#110f23'][j]
-  const yAt=x=>h*(.683+j*.055+.034*Math.sin(x/w*6+j*1.7)+.021*Math.sin(x/w*13+j)+.005*Math.cos(x/w*36+j)-Math.pow(x/w-.5,2)*.21)
-  g.beginPath();g.moveTo(0,h)
-  for(let x=0;x<=w+2;x+=2)g.lineTo(x,yAt(x)+rand()*1.8)
-  g.lineTo(w,h);fill(gradient(h*(.58+j*.055),h,[[0,col],[1,'#110e22']]))
-  if(j>=1&&j<5)for(let x=0;x<w;x+=2+rand()*3)dot(x,yAt(x),rand()*(2+j*2),col)
-  if(j===2){for(let n=0;n<100;n++){const x=rand()*w;dot(x,yAt(x)-rand()*5,rand()*1.45,'#ffcb8ec9')}}
-  if(j===3){
-   house(w*.145,yAt(w*.145)+2,s*1.13);mill(w*.87,yAt(w*.87),s*1.22)
-   for(const f of [.027,.065,.2,.23,.81,.93,.966])tree(w*f,yAt(w*f)+4,s*(36+rand()*60),'#342044')
-  }
-  if(j===4){
-   for(let x=0;x<w;x+=31){const y=yAt(x);line(x,y,x-2,y-21,'#211939',4);line(x,y-15,x+31,yAt(x+31)-15,'#211939',2)}
-   for(const f of [.02,.054,.97,.996])tree(w*f,yAt(w*f),s*(110+rand()*65),'#201935')
-  }
-  if(j===5)for(let i=0;i<w*1.25;i++){
-   const x=rand()*w,y=yAt(x)+10,a=rand()*37+4
-   line(x,y,x+Math.sin(i)*9,y-a,'#100f21',1.8)
-   if(rand()<.055)dot(x+Math.sin(i)*9,y-a,rand()*2.3,'#9574ac')
-  }
- }
- for(let i=0;i<w*.05;i++){const x=rand()*w,y=h*(.76+rand()*.23);glow(x,y,9,'#ffbc455e');dot(x,y,rand()*1.7,'#ffdc95')}
- g.fillStyle=gradient(0,h,[[0,'#0b092000'],[.76,'#0b092000'],[1,'#100e21']]);g.fillRect(0,0,w,h)
+ if(!nav.children.length)nav.textContent='Nenhum resultado nesta página.'
 }
-let paint
-const watch=new ResizeObserver(()=>{cancelAnimationFrame(paint);paint=requestAnimationFrame(landscape)})
-watch.observe(one('canvas'))
-const originalTitle=document.title
-const background=[...document.body.children].filter(n=>n!==host&&!n.inert&&n.matches('main,aside,footer,header,button,section'))
-function home(visible){
- host.hidden=!visible
- background.forEach(n=>n.inert=visible)
- document.title=visible?'CaipirIA • Converse, pesquise e crie':originalTitle
- if(visible){drawer(false);if(voiceActive)endVoice();page.scrollTop=0}
-}
-home(true)
-addEventListener('popstate',()=>home(/^\/inicio\/?$/.test(location.pathname)))
-function enter(kind){
- if(busy&&kind!=='chat'){input.setCustomValidity('Aguarde a resposta atual ou abra o chat.');input.reportValidity();return}
- history.pushState({},'','/')
- home(false)
- if(kind==='chat'){draft.focus();return}
- switchThread(-1)
- if(kind==='voice'){$('#voiceStart').click();return}
- draft.value=input.value.trim()
- input.value=''
- draft.oninput()
- $('#composer').requestSubmit()
-}
+input.oninput=results
+root.addEventListener('keydown',e=>{
+ if(e.key==='Escape')close()
+ if(e.key==='Enter'&&e.target===input)el('nav button')?.click()
+})
 root.addEventListener('click',e=>{
  const b=e.target.closest('button')
- if(!b)return
- if(b.dataset.to)one('#'+b.dataset.to).scrollIntoView()
- if(b.dataset.prompt){input.value=b.dataset.prompt;input.focus({preventScroll:true});input.scrollIntoView({block:'center'});input.setSelectionRange(input.value.length,input.value.length)}
- if(b.hasAttribute('data-chat'))enter('chat')
- if(b.hasAttribute('data-voice'))enter('voice')
+ if(b?.dataset.panel){
+  const open=b.getAttribute('aria-expanded')==='true'
+  close()
+  if(!open){
+   panel.hidden=false;b.setAttribute('aria-expanded','true');input.hidden=b.dataset.panel!=='search';input.value='';results()
+   if(!input.hidden)input.focus()
+  }
+ }else if(b?.dataset.go){
+  close();const target=el('#'+b.dataset.go);target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView()
+ }else if(!panel.contains(e.target))close()
 })
-input.oninput=()=>input.setCustomValidity('')
-one('form').onsubmit=e=>{e.preventDefault();if(input.value.trim())enter('send');else input.focus()}
+el('.share').onclick=async()=>{
+ const url=location.origin+'/inicio'
+ try{
+  if(navigator.share)await navigator.share({title:document.title,url})
+  else{await navigator.clipboard.writeText(url);out.textContent='Link copiado.'}
+ }catch(e){if(e.name!=='AbortError')out.textContent=url}
+}
+const synth=window.speechSynthesis,listen=el('.listen')
+const paragraphs=all('article>p,article section:not(#duvidas) h2,article section:not(#duvidas) p').map(x=>x.textContent)
+el('.time').textContent='~'+Math.ceil(paragraphs.join(' ').split(/\s+/).length/150)+' min'
+let playing=false,version=0
+function stopArticle(){
+ version++;if(playing)synth.cancel();playing=false
+ el('.label').textContent='Ouvir artigo';el('.round path').setAttribute('d','M6 4v16l14-8z')
+}
+function read(i,id){
+ if(id!==version)return
+ if(i===paragraphs.length){stopArticle();return}
+ const u=new SpeechSynthesisUtterance(paragraphs[i]);u.lang='pt-BR';u.rate=1.05
+ u.onend=()=>read(i+1,id)
+ u.onerror=()=>{if(id===version){stopArticle();out.textContent='Não foi possível reproduzir o áudio neste navegador.'}}
+ synth.speak(u)
+}
+listen.hidden=!synth||!window.SpeechSynthesisUtterance
+listen.onclick=()=>{
+ if(playing){stopArticle();return}
+ playing=true;out.textContent='';el('.label').textContent='Parar áudio';el('.round path').setAttribute('d','M5 5h14v14H5z');read(0,++version)
+}
+addEventListener('pagehide',stopArticle)
 })()
 </script>
 <style>
