@@ -468,11 +468,11 @@ export async function onRequest({request:req,env}){
     const catalog=await fetch('https://openrouter.ai/api/v1/models',{signal:AbortSignal.timeout(5000)});
     const rows=(await catalog.json()).data||[];
     const free=rows.filter(m=>m.id.endsWith(':free')&&Number(m.pricing?.prompt)===0&&Number(m.pricing?.completion)===0);
-    const patterns=mode==='code'?[/intellect-4/i,/nemotron.*ultra/i,/nemotron.*super/i]:mode==='think'?[/nemotron.*ultra/i,/intellect-4/i,/nemotron.*super/i]:[/nemotron.*super/i,/nemotron.*ultra/i,/intellect-4/i];
+    const patterns=(mode==='code'||mode==='game')?[/intellect-4/i,/nemotron.*ultra/i,/nemotron.*super/i]:mode==='think'?[/nemotron.*ultra/i,/intellect-4/i,/nemotron.*super/i]:[/nemotron.*super/i,/nemotron.*ultra/i,/intellect-4/i];
     const ids=[...new Set([...patterns.map(p=>free.find(m=>p.test(m.id))?.id).filter(Boolean).slice(0,2),'openrouter/free'])];
     for(const model of ids.slice(0,3)){
      try{
-      const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model,messages:clean,max_tokens:mode==='searchTerms'?96:2048,temperature:0.3}),signal:AbortSignal.timeout(10000)});
+      const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model,messages:clean,max_tokens:mode==='searchTerms'?96:mode==='game'?8192:mode==='code'?4096:2048,temperature:0.3}),signal:AbortSignal.timeout(mode==='game'?30000:10000)});
       providerStatus=r.status;
       if([401,402,403].includes(r.status))break;
       if(r.status===429){const error=await r.json().catch(()=>({}));const msg=String(error.error?.message||'');if(/daily|per.day|account|key limit|quota exhausted/i.test(msg))break;const wait=Number(r.headers.get('Retry-After'));if(wait>5)break;await new Promise(resolve=>setTimeout(resolve,Math.max(1000,wait*1000||0)));continue;}
@@ -485,7 +485,7 @@ export async function onRequest({request:req,env}){
   }
   if(mode==='searchTerms'||typeof env.AI?.run!=='function')return reply({error:true,detail:'OpenRouter: HTTP '+providerStatus},providerStatus>=400&&providerStatus<=599?providerStatus:502);
   try{
-   const result=await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast',{messages:clean,max_tokens:2048,temperature:0.3,stream:false})
+   const result=await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast',{messages:clean,max_tokens:mode==='game'?4096:2048,temperature:0.3,stream:false})
    if(typeof result?.response!=='string'||!result.response.trim())return err(502)
    return reply({answer:result.response.trim(),model:"Llama 3.3 70B · Cloudflare"})
   }catch{return err(503)}
