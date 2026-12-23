@@ -90,6 +90,29 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  const within=host=>!site||host===site||host.endsWith('.'+site)
  const updates=topic==='updates'&&recent&&!headlines
  const price=topic==='price'&&recent
+ const galaxy=price&&!site&&q.match(/^(?:samsung )?galaxy ([as]\d{2})(?: (ultra|fe|plus|edge))?(?: (\d{2,4}) ?gb)?$/i)
+ if(galaxy){
+  const model='galaxy '+galaxy[1].toLowerCase()+(galaxy[2]?' '+galaxy[2].toLowerCase():'')
+  try{
+   const r=await fetch('https://shop.samsung.com/br/api/catalog_system/pub/products/search/'+encodeURIComponent(model),{headers:{Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(5000)})
+   if(r.ok){
+    const products=await r.json()
+    const results=[]
+    for(const product of products){
+     const name=String(product.productName).toLowerCase()
+     const match=name.match(/^(?:celular |smartphone )?(?:samsung )?(galaxy [as]\d{2}(?: (?:ultra|fe|plus|edge))?)(?: 5g)?[ ,]+(\d{2,4}) ?gb\b/)
+     if(!match||match[1]!==model||galaxy[3]&&galaxy[3]!==match[2]||!/^https:\/\/shop\.samsung\.com\.br\/[a-z0-9-]+\/p$/i.test(product.link))continue
+     const offers=product.items.flatMap(i=>i.sellers.map(s=>s.commertialOffer)).filter(o=>o?.AvailableQuantity>0&&Number.isFinite(o.Price)&&o.Price>0)
+     if(!offers.length)continue
+     const amount=Math.min(...offers.map(o=>o.Price)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+     const title=product.productName.split(',')[0]+' · '+match[2]+' GB'
+     results.push({title,url:product.link,kind:'samsung',excerpt:title+' a partir de '+amount+' na loja Samsung Brasil.'})
+     if(results.length===3)break
+    }
+    if(results.length)return reply({results})
+   }
+  }catch{}
+ }
  const intent=price?q+' preço Brasil R$':updates?q+' novidades atualizações recentes':q
  const webQuery=site?'site:'+site+' '+intent:intent
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
