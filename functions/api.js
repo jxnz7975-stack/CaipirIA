@@ -355,8 +355,8 @@ async function founderSearch24(req,env){
 export async function onRequest({request:req,env}){
  if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return err(403)
  try{
- const {action,ownerName,email,code,q,recent,page,id,premium,headlines,catalog,genre,scope,site,topic,messages,mode}=await body20(req)
- if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,env,headlines,scope,topic==='forecast'||topic==='release'||headlines?false:await founderSearch24(req,env),site,topic)}
+ const {action,ownerName,email,code,q,publicOnly,recent,page,id,premium,headlines,catalog,genre,scope,site,topic,messages,mode}=await body20(req)
+ if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,publicOnly===true?{}:env,headlines,scope,publicOnly===true||topic==='forecast'||topic==='release'||headlines?false:await founderSearch24(req,env),site,topic)}
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
  const auth=async(path,body,bearer=anon,method=body?'POST':'GET')=>{
@@ -464,7 +464,7 @@ export async function onRequest({request:req,env}){
     const ids=[...new Set([...patterns.map(p=>free.find(m=>p.test(m.id))?.id).filter(Boolean).slice(0,2),'openrouter/free'])];
     for(const model of ids.slice(0,3)){
      try{
-      const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model,messages:clean,max_tokens:2048,temperature:0.3}),signal:AbortSignal.timeout(10000)});
+      const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model,messages:clean,max_tokens:mode==='searchTerms'?96:2048,temperature:0.3}),signal:AbortSignal.timeout(10000)});
       providerStatus=r.status;
       if([401,402,403].includes(r.status))break;
       if(r.status===429){const error=await r.json().catch(()=>({}));const msg=String(error.error?.message||'');if(/daily|per.day|account|key limit|quota exhausted/i.test(msg))break;const wait=Number(r.headers.get('Retry-After'));if(wait>5)break;await new Promise(resolve=>setTimeout(resolve,Math.max(1000,wait*1000||0)));continue;}
@@ -475,7 +475,7 @@ export async function onRequest({request:req,env}){
     }
    }catch{}
   }
-  if(typeof env.AI?.run!=='function')return reply({error:true,detail:'OpenRouter: HTTP '+providerStatus},providerStatus>=400&&providerStatus<=599?providerStatus:502);
+  if(mode==='searchTerms'||typeof env.AI?.run!=='function')return reply({error:true,detail:'OpenRouter: HTTP '+providerStatus},providerStatus>=400&&providerStatus<=599?providerStatus:502);
   try{
    const result=await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast',{messages:clean,max_tokens:2048,temperature:0.3,stream:false})
    if(typeof result?.response!=='string'||!result.response.trim())return err(502)
