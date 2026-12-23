@@ -89,7 +89,8 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  if(!site&&topic==='release'&&q==='Minecraft')return reply({results:await gameReleases(scope)})
  const within=host=>!site||host===site||host.endsWith('.'+site)
  const updates=topic==='updates'&&recent&&!headlines
- const intent=updates?q+' novidades atualizações recentes':q
+ const price=topic==='price'&&recent
+ const intent=price?q+' preço Brasil R$':updates?q+' novidades atualizações recentes':q
  const webQuery=site?'site:'+site+' '+intent:intent
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
  const fromXml=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' '})[x]).replace(/\s+/g,' ').trim()
@@ -134,7 +135,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  if(env.ENABLE_PAID_SEARCH==='true'&&key)add('brave','https://api.search.brave.com/res/v1/web/search',{q:webQuery,count:6,country:'BR',search_lang:'pt',ui_lang:'pt-BR',safesearch:'strict',...(recent?{freshness:'pd'}:{})},{'X-Subscription-Token':key})
  if(env.ENABLE_PAID_SEARCH==='true'&&g&&cx)add('google','https://customsearch.googleapis.com/customsearch/v1',{q:webQuery,key:g,cx,num:6,safe:'active',...(recent?{dateRestrict:'d3'}:{})})
  const safeQ=q.replace(/[^\p{L}\p{N} -]/gu,' ').trim()
- const news=(phrase=false)=>add('noticias-rss','https://news.google.com/rss/search',{q:(site?'site:'+site+' ':'')+(phrase?String.fromCharCode(34)+safeQ+String.fromCharCode(34):safeQ)+(recent?' when:3d':''),hl:'pt-BR',gl:'BR',ceid:'BR:pt-419'},{Accept:'application/rss+xml, application/xml','User-Agent':userAgent})
+ const news=(phrase=false)=>add('noticias-rss','https://news.google.com/rss/search',{q:(site?'site:'+site+' ':'')+(phrase?String.fromCharCode(34)+safeQ+String.fromCharCode(34):safeQ)+(price?(phrase?' "R$" when:7d':' when:7d'):recent?' when:3d':''),hl:'pt-BR',gl:'BR',ceid:'BR:pt-419'},{Accept:'application/rss+xml, application/xml','User-Agent':userAgent})
  const gdelt=()=>add('gdelt','https://api.gdeltproject.org/api/v2/doc/doc',{query:(headlines?'sourcecountry:brazil':safeQ)+' sourcelang:portuguese',mode:'artlist',format:'json',timespan:recent?'3d':'3m',sort:recent?'datedesc':'hybridrel',maxrecords:12})
  const wiki=()=>add('wiki','https://pt.wikipedia.org/w/api.php',{action:'query',generator:'search',gsrsearch:q,gsrnamespace:0,gsrlimit:8,prop:'extracts',exintro:1,explaintext:1,exchars:380,exlimit:8,format:'json',formatversion:2},{'User-Agent':userAgent})
  const fullWiki=()=>add('wiki-texto','https://pt.wikipedia.org/w/api.php',{action:'query',list:'search',srsearch:q,srnamespace:0,srlimit:8,srprop:'snippet|redirecttitle',format:'json',formatversion:2},{'User-Agent':userAgent})
@@ -192,7 +193,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  if(provider.name==='noticias-rss'){
  const xml=await r.text();if(xml.length>2000000)return [];
  const field=(item,tag)=>fromXml(item.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1]);
- items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].flatMap(m=>{try{const x=m[1],src=x.match(/<source\s+[^>]*url=["']([^"']+)["'][^>]*>([\s\S]*?)<\/source>/i);if(!src)return [];const host=new URL(fromXml(src[1])).hostname;if(!publicPublisher(host))return [];const link=new URL(field(x,'link'));if(link.protocol!=='https:'||!(link.hostname==='news.google.com'&&link.pathname.startsWith('/rss/articles/')||link.hostname===host))return [];const publisher=fromXml(src[2]),title=field(x,'title').replace(' - '+publisher,'');const pub=Date.parse(field(x,'pubDate'));if(!safeEditorial(title)||!Number.isFinite(pub)||pub>Date.now()+300000||recent&&pub<Date.now()-3*86400000)return [];return [{title,url:link.href,description:'Manchete de '+publisher+'; texto integral não consultado.',pub,sourceHost:host,headlineOnly:true}]}catch{return []}});
+ items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].flatMap(m=>{try{const x=m[1],src=x.match(/<source\s+[^>]*url=["']([^"']+)["'][^>]*>([\s\S]*?)<\/source>/i);if(!src)return [];const host=new URL(fromXml(src[1])).hostname;if(!publicPublisher(host))return [];const link=new URL(field(x,'link'));if(link.protocol!=='https:'||!(link.hostname==='news.google.com'&&link.pathname.startsWith('/rss/articles/')||link.hostname===host))return [];const publisher=fromXml(src[2]),title=field(x,'title').replace(' - '+publisher,'');const pub=Date.parse(field(x,'pubDate'));if(!safeEditorial(title)||!Number.isFinite(pub)||pub>Date.now()+300000||recent&&pub<Date.now()-(price?7:3)*86400000)return [];return [{title,url:link.href,description:'Manchete de '+publisher+'; texto integral não consultado.',pub,sourceHost:host,headlineOnly:true}]}catch{return []}});
  }else if(provider.name==='agencia-brasil'){
  const xml=await r.text();if(xml.length>2000000)return []
  const fields=(item,tag)=>fromXml(item.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'))?.[1])
@@ -236,6 +237,11 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  if(/^\d{8}T\d{6}Z$/.test(x.seendate||''))date='Data de registro: '+x.seendate.slice(6,8)+'/'+x.seendate.slice(4,6)+'/'+x.seendate.slice(0,4)
  const excerpt=fromXml(x.snippet||x.description||x.extract||date).slice(0,360)
  if(!headlines&&!relevant(title,excerpt+' '+(x.alias||'')))continue
+ if(price){
+  const match=normalize(title+' '+excerpt)
+  if(!/r\$\s*\d/.test(match)||!terms.every(w=>words(match).includes(w)))continue
+  if(/\b(?:ultra|plus|fe|pro|max|edge|lite)\b|\d\+/.test(normalize(title))&&!/\b(?:ultra|plus|fe|pro|max|edge|lite)\b|\d\+/.test(normalize(q)))continue
+ }
  if(updates&&!/\b(?:novidades?|nov[ao]s?|atualiza\w*|mudanc\w*|lanc\w*|anunci\w*|estreia\w*|ganh\w*|cheg\w*|releases?|updates?|new|introduc\w*|roll(?:ing)? out|launch\w*|announc\w*|added|adds)\b/.test(normalize(title+' '+excerpt)))continue
  if(!safeEditorial(title+' '+excerpt))continue
  const publishedAt=['agencia-brasil','noticias-rss'].includes(provider.name)&&Number.isFinite(x.pub)?new Date(x.pub).toISOString():undefined;
