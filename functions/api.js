@@ -360,10 +360,26 @@ async function founderSearch24(req,env){
   if(!r.ok)return false;const u=await r.json();return u.id===env.ADMIN_UID&&!!u.email_confirmed_at;
  }catch{return false}
 }
+
+async function mediaDetails209(env,title,type,year){
+ if(typeof title!=='string'||title.length>120||!['movie','tv','anime','game'].includes(type)||!Number.isInteger(year))return err(400);
+ if(!env.TMDB_READ_TOKEN||type==='game')return reply({item:null});
+ const kind=type==='movie'?'movie':'tv';
+ const get=async(path,params={})=>{const u=new URL('https://api.themoviedb.org/3/'+path);u.search=new URLSearchParams({language:'pt-BR',...params});const r=await fetch(u,{headers:{Authorization:'Bearer '+env.TMDB_READ_TOKEN},signal:AbortSignal.timeout(4500)});if(!r.ok)throw Error('TMDB');return r.json()};
+ const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const results=await get('search/'+kind,{query:title,include_adult:'false',...(year?{[kind==='movie'?'year':'first_air_date_year']:String(year)}:{})});
+ const hits=(results.results||[]).filter(x=>!x.adult&&[x.title,x.name,x.original_title,x.original_name].some(t=>norm(t)===norm(title))&&(!year||String(x.release_date||x.first_air_date||'').startsWith(String(year))));if(hits.length!==1)return reply({item:null});
+ const x=await get(kind+'/'+hits[0].id,{append_to_response:'videos,watch/providers,release_dates,content_ratings'});
+ const cert=kind==='movie'?x.release_dates?.results?.find(r=>r.iso_3166_1==='BR')?.release_dates?.map(r=>r.certification):[x.content_ratings?.results?.find(r=>r.iso_3166_1==='BR')?.rating];
+ if(x.adult||!cert?.some(c=>['L','Livre','0','10','12','14','16'].includes(c))||cert.some(c=>c==='18'))return reply({item:null});
+ const br=x['watch/providers']?.results?.BR;const trailer=x.videos?.results?.find(v=>v.site==='YouTube'&&v.type==='Trailer'&&v.official&&/^[\w-]{11}$/.test(v.key));
+ return reply({item:{poster:/^\/[a-zA-Z0-9_.-]+$/.test(x.poster_path||'')?'https://image.tmdb.org/t/p/w342'+x.poster_path:null,rating:x.vote_count>0?x.vote_average?.toFixed(1):null,votes:x.vote_count,genres:(x.genres||[]).map(g=>g.name),overview:x.overview?.slice(0,600),providers:(br?.flatrate||[]).map(v=>v.provider_name),url:'https://www.themoviedb.org/'+kind+'/'+x.id,watch:br?.link?.startsWith('https://www.themoviedb.org/')?br.link:null,trailer:trailer?'https://www.youtube.com/watch?v='+trailer.key:null}});
+}
+
 export async function onRequest({request:req,env}){
  if(req.method!=='POST'||req.headers.get('origin')!==new URL(req.url).origin||!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return err(403)
  try{
- const {action,ownerName,email,code,q,publicOnly,recent,page,id,premium,headlines,catalog,genre,scope,site,topic,messages,mode}=await body20(req)
+ const {action,ownerName,email,code,q,publicOnly,recent,page,id,premium,headlines,catalog,genre,scope,site,topic,messages,mode,year}=await body20(req)
  if(action==='search'){if(catalog==='anime'&&q==='anime')return await animeCatalog19(genre);return await search(q,recent,publicOnly===true?{}:env,headlines,scope,publicOnly===true||topic==='forecast'||topic==='release'||headlines?false:await founderSearch24(req,env),site,topic)}
  const {SUPABASE_URL:base,SUPABASE_ANON_KEY:anon,SUPABASE_SERVICE_ROLE_KEY:service,ADMIN_UID:owner}=env
  if(!base||!anon||!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(base))return err(503)
@@ -404,6 +420,7 @@ export async function onRequest({request:req,env}){
  if(!u.id||!u.email_confirmed_at)return err(401)
  const admin=u.id===owner
  const cloud=!!env.OPENROUTER_API_KEY||typeof env.AI?.run==='function'
+ if(action==='mediaDetails')return await mediaDetails209(env,q,genre,year);
  if(action==='me')return reply({...info(u),admin,cloud})
  if(action==='ownerIdentity'||action==='saveOwnerName'){
   if(!admin)return err(403)
