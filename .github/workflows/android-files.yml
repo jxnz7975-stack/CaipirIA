@@ -13,6 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Extract Android project
+        run: unzip -o CaipirIA_File_Manager.zip 'android/*'
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
