@@ -339,7 +339,7 @@ function addHtmlArtifacts(node,txt){
  for(const [i,html] of htmlArtifacts(txt).entries()){
  const card=el('div','htmlArtifact');card.append(el('strong','','Arquivo HTML · '+(i+1)),el('p','','Código gerado pela IA. Execute apenas se confiar no conteúdo.'));
  const download=el('button','','Baixar HTML');download.type='button';download.onclick=()=>{const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='caipiria-projeto-'+(i+1)+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
- const play=el('button','','Abrir / jogar');play.type='button';play.onclick=()=>{const d=document.createElement('dialog');d.className='htmlPlayDialog';const close=el('button','','Fechar');close.type='button';close.onclick=()=>d.close();const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.title='Prévia isolada do HTML';frame.referrerPolicy='no-referrer';const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';frame.srcdoc=html.replace(/<head\b[^>]*>/i,m=>m+policy);if(!/<head\b[^>]*>/i.test(html))frame.srcdoc=policy+html;d.append(close,frame);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()};card.append(download,play);node.append(card);
+ const play=el('button','','Abrir / jogar');play.type='button';play.onclick=()=>{const d=document.createElement('dialog');d.className='htmlPlayDialog';const close=el('button','','Fechar');close.type='button';close.onclick=()=>d.close();const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.title='Prévia isolada do HTML';frame.referrerPolicy='no-referrer';const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';frame.srcdoc=html.replace(/<head\b[^>]*>/i,m=>m+policy);if(!/<head\b[^>]*>/i.test(html))frame.srcdoc=policy+html;d.append(close,frame);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()};const source=el('details','');const summary=el('summary','','Ver código HTML');const pre=el('pre','',html);source.append(summary,pre);card.append(download,play,source);node.append(card);
  }
 }
 function formatAnswer(node,txt){
@@ -976,7 +976,12 @@ function appReply21(txt,profile){
  }
  return '';
 }
+function gameIntent203(txt){
+ const t=researchNorm18(txt);
+ return /\b(?:jogo|jogos|game|rpg|minigame|simulador)\b/.test(t)&&/\b(?:crie|criar|cria|gere|gerar|faca|fazer|monte|desenvolva|desenvolver|programe|construa|quero|faz)\b/.test(t)&&! /\b(?:recomende|recomendacao|noticias|comprar|preco|baixar)\b/.test(t);
+}
 function codeIntent21(txt){
+ if(gameIntent203(txt))return true;
  const t=researchNorm18(txt);
  return /\b(?:html|javascript|typescript|python|css|programa|programacao|programar|codigo|script|aplicativo|site|algoritmo|java)\b/.test(t)&&/\b(?:crie|gere|faca|escreva|monte|implemente|desenvolva|corrija|conserte|programe|melhore|construa|codigo)\b/.test(t);
 }
@@ -1026,9 +1031,11 @@ const calculated=exactMath14(txt);
 const normalized=researchNorm18(txt);
 const query=calculated===null&&!codeIntent21(txt)?query12(txt,a):null;
 const coding=codeIntent21(txt);
+const gaming=gameIntent203(txt);
 const thinking=!!query||/\b(explique|calcule|resolva|analise|compare|demonstre|planeje|equacao|problema|matematica|codigo|por que|como funciona|quantos|qual a diferenca)\b/i.test(txt.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 request.messages[0].content+='\nResponda em português quando apropriado. Não invente fatos, números ou referências; indique incertezas. Diferencie fatos de hipóteses. Se a pergunta for ambígua, peça esclarecimento. Se fontes discordarem, explique a divergência; não afirme ter verificado o que não verificou. '+(thinking?'Analise o problema com cuidado, identifique requisitos e apresente uma solução verificável. Confira unidades, datas e contradições. Não apresente suposições como fatos.':'Seja direto e preciso.');
 if(coding)request.messages[0].content='Para programação, entregue código completo e autocontido quando pedido. Confira os requisitos, estados e casos de borda. Em jogos, implemente controles, fim de partida, vitória, empate quando aplicável, reinício e bloqueio de jogadas inválidas. Não alegue que executou o código se não o executou. Se o espaço de resposta não for suficiente, avise claramente.\n'+request.messages[0].content;
+if(gaming)request.messages[0].content='GAME STUDIO: Crie um jogo original conforme o pedido, em um único documento HTML completo, com CSS e JavaScript embutidos. Entregue um bloco html com DOCTYPE, head, body e fechamento html. Priorize uma experiência realmente jogável: menu ou instruções, controles de toque e teclado, interface responsiva, feedback visual, objetivo, progressão e reinício conforme o gênero. Use Canvas ou DOM conforme necessário, gráficos procedurais e recursos internos, sem bibliotecas externas, sem rede, sem dependências e sem placeholders. Ajuste o escopo ao orçamento de saída para terminar o documento. Não afirme ter testado o jogo.\n'+request.messages[0].content;
 if(query?.clarify){stream='De qual cidade você quer saber o clima ou a temperatura?';}
 else if(query){
  if(a.memory)request.messages[0].content=request.messages[0].content.replace('Preferências informadas: '+a.memory+'\n','');
@@ -1091,7 +1098,7 @@ if(voiceActive)request.messages[0].content+='\nModo voz: responda em português 
 if(query&&snippets&&mode==='plus'&&(!session()||!plusConfirmed))stream=snippets;
 if(mode==='free'&&calculated===null&&stream===undefined&&typeof cloudAllowed25==='function'&&cloudAllowed25()){
  statusNode.textContent='Selecionando modelo gratuito…'
- const ctrl=new AbortController(),cancel=()=>ctrl.abort(),timer=setTimeout(cancel,60000)
+ const ctrl=new AbortController(),cancel=()=>ctrl.abort(),timer=setTimeout(cancel,gaming?120000:60000)
  current.ctrl.signal.addEventListener('abort',cancel,{once:true})
  try{
   const last={...request.messages.at(-1),content:request.messages.at(-1).content.slice(0,6500)},sys={role:'system',content:request.messages[0].content.slice(0,6200)}
@@ -1099,7 +1106,7 @@ if(mode==='free'&&calculated===null&&stream===undefined&&typeof cloudAllowed25==
   let room=15000-sys.content.length-last.content.length
   const context=[]
   for(let i=hist.length-2;i>=0;i-=2){const cost=hist[i].content.length+hist[i+1].content.length;if(cost>room)break;room-=cost;context.unshift(hist[i],hist[i+1])}
-  const data=await api12('generate',{messages:[sys,...context,last],mode:(document.getElementById("evolutionMode")?.value||"auto")!=="auto"?document.getElementById("evolutionMode")?.value:coding?"code":thinking?"think":"chat"},ctrl.signal)
+  const data=await api12('generate',{messages:[sys,...context,last],mode:gaming?"game":(document.getElementById("evolutionMode")?.value||"auto")!=="auto"?document.getElementById("evolutionMode")?.value:coding?"code":thinking?"think":"chat"},ctrl.signal)
   if(typeof data.answer!=='string'||!data.answer.trim())throw Error('empty')
   stream=data.answer;usedCloud25=true;actualModel=data.model||"Nuvem"
  }catch(e){if(job!==current)return;throw {notice:'Modelo online indisponível: '+(e.message||'falha de conexão')+'. Confira a conta, a chave e os limites gratuitos. Nenhuma resposta de IA foi gerada.'}}
@@ -1114,8 +1121,8 @@ try{local=await Promise.race([localEngine(current),new Promise((_,reject)=>{load
 if(job!==current)return;
 statusNode.textContent=thinking?'Analisando e preparando revisão…':'Respondendo…';watch();
 const messages=[request.messages[0],...(query?[]:request.messages.slice(1,-1).slice(-6)),request.messages.at(-1)].map(m=>({...m,content:m.content.slice(0, m.role==='system'?3500:4500)}));
-if(local){stream=await local.chat.completions.create({messages,stream:true,max_tokens:query?320:coding?1800:thinking?900:650,temperature:0.3});}
-}else{watch();statusNode.textContent=thinking?'Pensando…':'Respondendo…';if(thinking)request.messages[0].content+='\nAntes de finalizar, revise cálculos, premissas e consistência com as fontes disponíveis. Declare limites e divergências. Apresente a conclusão e os passos úteis.';stream=await puter.ai.chat(query?[request.messages[0],request.messages.at(-1)]:request.messages,false,{model:'openai/gpt-4.1-mini',stream:true,max_tokens:coding?4096:thinking?4096:2048,signal:current.ctrl.signal})}
+if(local){stream=await local.chat.completions.create({messages,stream:true,max_tokens:query?320:gaming?4096:coding?1800:thinking?900:650,temperature:0.3});}
+}else{watch();statusNode.textContent=thinking?'Pensando…':'Respondendo…';if(thinking)request.messages[0].content+='\nAntes de finalizar, revise cálculos, premissas e consistência com as fontes disponíveis. Declare limites e divergências. Apresente a conclusão e os passos úteis.';stream=await puter.ai.chat(query?[request.messages[0],request.messages.at(-1)]:request.messages,false,{model:'openai/gpt-4.1-mini',stream:true,max_tokens:gaming?8192:coding?4096:thinking?4096:2048,signal:current.ctrl.signal})}
 if(job!==current)return
 if(stream?.error)throw stream.error
 if(stream?.[Symbol.asyncIterator]){
@@ -1132,7 +1139,7 @@ answer+=piece;bubble.className='bubble';formatAnswer(bubble,answer);if(follow)bo
 }else answer=textOf(stream?.message?.content??stream)
 if(job!==current)return
 if(!answer.trim())throw Error('empty')
-if(coding&&/\bhtml\b/i.test(txt)&&/(?:crie|gere|faca|faça|escreva|monte)/i.test(txt)&&(!/<!doctype html>|<html[\s>]/i.test(answer)||!/<\/html>/i.test(answer)))answer+='\n\n**Atenção:** o modelo não entregou um documento HTML completo. O código acima pode precisar de complementação.';
+if((gaming||coding&&/\bhtml\b/i.test(txt))&&/(?:crie|gere|faca|faça|escreva|monte)/i.test(txt)&&(!/<!doctype html>|<html[\s>]/i.test(answer)||!/<\/html>/i.test(answer)))answer+='\n\n**Atenção:** o modelo não entregou um documento HTML completo. O código acima pode precisar de complementação.';
 if(request.generalOnly){finish(answer.trim().replace(/\[\d+\]/g,'')+'\n\n*Resposta sem verificação online.*');return}
 if(snippets&&(!grounded20(answer,sources,request.messages.at(-1).content)||(query&&definitionQuestion20(txt)&&!dateQuestion20(txt)&&domainCount20(sources)<2&&/\b(?:19|20)\d{2}\b/.test(answer))))finish(snippets);else finish(answer.trim())
 }catch(e){if(current===job){if(snippets)finish(snippets);else fail(e)}}
