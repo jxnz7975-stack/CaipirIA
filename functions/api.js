@@ -42,9 +42,17 @@ async function forecast(city,scope){
  const matches=(geo.results||[]).filter(x=>fold(x.name)===fold(city)&&x.feature_code?.startsWith('P'))
  const loc=matches.find(x=>x.country_code==='BR')||matches[0]
  if(!loc)return []
- const params=new URLSearchParams({latitude:loc.latitude,longitude:loc.longitude,timezone:'auto',forecast_days:3,daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code'})
+ const params=new URLSearchParams({latitude:loc.latitude,longitude:loc.longitude,timezone:'auto',current:'temperature_2m,apparent_temperature',forecast_days:3,daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code'})
  const url='https://api.open-meteo.com/v1/forecast?'+params
  const data=await publicData(url),d=data.daily
+ if(scope==='current'){
+  const c=data.current, temp=c?.temperature_2m;
+  if(!Number.isFinite(temp))return [];
+  const place=[...new Set([loc.name,loc.admin1,loc.country].filter(Boolean))].join(', ');
+  const time=typeof c.time==='string'?c.time.replace('T',' às '):'';
+  const excerpt='Temperatura atual em '+place+': '+temp.toLocaleString('pt-BR')+' °C'+(Number.isFinite(c.apparent_temperature)?'. Sensação térmica: '+c.apparent_temperature.toLocaleString('pt-BR')+' °C':'')+(time?'. Atualização local: '+time:'')+'.';
+  return [{title:'Temperatura atual em '+place+' · Open-Meteo',url,excerpt,kind:'forecast'}];
+ }
  const i=scope==='afterTomorrow'?2:scope==='tomorrow'?1:0
  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'UTC'}).format(new Date(Date.now()+1000*data.utc_offset_seconds+86400000*i))
  const idx=d.time.indexOf(date)
