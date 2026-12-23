@@ -113,7 +113,9 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
    }
   }catch{}
  }
- const intent=price?q+' preço Brasil R$':updates?q+' novidades atualizações recentes':q
+ const birthday=topic==='birthday'
+ const field=topic==='fact'&&['nascimento','população','capital','nacionalidade','altura','autor','diretor','criador','origem'].includes(scope)?scope:''
+ const intent=field?q+' '+field:birthday?q+' data de nascimento aniversário':price?q+' preço Brasil R$':updates?q+' novidades atualizações recentes':q
  const webQuery=site?'site:'+site+' '+intent:intent
  const {BRAVE_SEARCH_KEY:key,GOOGLE_SEARCH_KEY:g,GOOGLE_CX:cx}=env
  const fromXml=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' '})[x]).replace(/\s+/g,' ').trim()
@@ -307,7 +309,7 @@ async function search(q,recent,env,headlines=false,scope="recent",founder=false,
  function score(x){
   const title=words(x.title),hits=terms.filter(t=>title.includes(t)).length
   if(headlines)return (x.publishedAt&&fmt.format(new Date(x.publishedAt))===day?100:0)+(x.publishedAt?5:0)
-  return (updates&&x.publishedAt?22:0)+(x.headlineOnly||!x.excerpt?0:30)+(normalize(q)===normalize(x.title)?25:0)+hits*4+
+  return (birthday&&x.kind==='wiki'&&normalize(x.title).replace(/ /g,'')===normalize(q).replace(/ /g,'')?100:0)+(updates&&x.publishedAt?22:0)+(x.headlineOnly||!x.excerpt?0:30)+(normalize(q)===normalize(x.title)?25:0)+hits*4+
    (paid.has(x.kind)?8:0)+(['mdn','books','science'].includes(x.kind)?12:0)-(x.kind==='wiki-en'?8:0)
  }
  pool.sort((a,b)=>score(b)-score(a))
