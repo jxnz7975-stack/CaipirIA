@@ -330,9 +330,21 @@ let cur=()=>{data.id=0;let a=data.list[0];if(data.list.length>1){a.threads=[...(
 function save(){try{localStorage.setItem(storage12,JSON.stringify(data))}catch{$('#note').textContent='Não foi possível salvar neste navegador.'}}
 function drawer(on){$('#menu').setAttribute('aria-expanded',String(on));if(on){$('#findChat').value='';drawChats()}$('aside').classList.toggle('open',on);$('#shade').hidden=!on}
 $('#menu').onclick=()=>drawer(true);$('#shade').onclick=$('#closeNav').onclick=()=>drawer(false)
+function htmlArtifacts(txt){
+ const found=[]; const add=v=>{v=v.trim();if(/^\s*(?:<!doctype\s+html[^>]*>\s*)?<html\b/i.test(v)&&/<\/html\s*>\s*$/i.test(v)&&!found.includes(v))found.push(v)};
+ const raw=String(txt);for(const m of raw.matchAll(/```(?:html|htm)?[ \t]*\r?\n([\s\S]*?)```/gi))add(m[1]);
+ if(!found.length)for(const m of raw.matchAll(/(?:<!doctype\s+html[^>]*>\s*)?<html\b[\s\S]*?<\/html\s*>/gi))add(m[0]);return found;
+}
+function addHtmlArtifacts(node,txt){
+ for(const [i,html] of htmlArtifacts(txt).entries()){
+ const card=el('div','htmlArtifact');card.append(el('strong','','Arquivo HTML · '+(i+1)),el('p','','Código gerado pela IA. Execute apenas se confiar no conteúdo.'));
+ const download=el('button','','Baixar HTML');download.type='button';download.onclick=()=>{const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='caipiria-projeto-'+(i+1)+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
+ const play=el('button','','Abrir / jogar');play.type='button';play.onclick=()=>{const d=document.createElement('dialog');d.className='htmlPlayDialog';const close=el('button','','Fechar');close.type='button';close.onclick=()=>d.close();const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.title='Prévia isolada do HTML';frame.referrerPolicy='no-referrer';const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';frame.srcdoc=html.replace(/<head\b[^>]*>/i,m=>m+policy);if(!/<head\b[^>]*>/i.test(html))frame.srcdoc=policy+html;d.append(close,frame);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal()};card.append(download,play);node.append(card);
+ }
+}
 function formatAnswer(node,txt){
  node.textContent=txt;
- if(!globalThis.marked||!globalThis.DOMPurify)return;
+ if(!globalThis.marked||!globalThis.DOMPurify){addHtmlArtifacts(node,txt);return;}
  const math=[];
  // Preserve LaTeX through Markdown parsing, but never interpret fenced or inline code.
  const source=txt.replace(/```[\s\S]*?(?:```|$)|`[^`\n]+`|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g,m=>{
@@ -344,6 +356,7 @@ function formatAnswer(node,txt){
  const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let t;
  while(t=walker.nextNode())t.nodeValue=t.nodeValue.replace(/CAIPIRMATHPLACEHOLDER(\d+)END/g,(m,i)=>math[Number(i)]??m);
  if(globalThis.renderMathInElement)renderMathInElement(node,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,trust:false});
+ addHtmlArtifacts(node,txt);
 }
 window.addEventListener('load',()=>{if(!busy)render()});
 function message(role,txt,parent=$('#chat')){let n=el('div','msg '+(role==='user'?'me':''));if(role!=='user')n.append(bot(cur().color));let bubble=el('div','bubble',txt);if(role!=='user')formatAnswer(bubble,txt);n.append(bubble);if(role!=='user'&&txt){let tools=el('div','answerTools');for(const [label,fn] of [['Copiar',async()=>{try{await navigator.clipboard.writeText(txt);statusNode.textContent='Resposta copiada.'}catch{statusNode.textContent='Não foi possível copiar.'}}],['Ouvir',()=>playTextVoice(txt)],['Útil',()=>rateAnswer(txt,1)],['Não útil',()=>rateAnswer(txt,-1)]]){let b=el('button','',label);b.type='button';b.onclick=fn;tools.append(b)}let timer,origin;function cancel(){clearTimeout(timer)}function show(){cancel();if(busy)return;let panel=$('#messageMenu');let list=$('#messageMenuItems');list.replaceChildren();for(let b of tools.children){let item=el('button','',b.textContent);item.onclick=()=>{panel.close();b.onclick()};list.append(item)}if(cur().log.at(-1)===bubble.chatEntry){let again=el('button','','Gerar novamente');again.onclick=()=>{panel.close();let q=cur().log.at(-2);if(q?.role==='user'){draft.value=q.content;$('#composer').requestSubmit()}};list.append(again);let more=el('button','','Continuar');more.onclick=()=>{panel.close();draft.value='Continue';$('#composer').requestSubmit()};list.append(more)}if(!panel.open)panel.showModal()}
@@ -560,6 +573,7 @@ ownerSession?'A conta autenticada pertence ao fundador do aplicativo. Não menci
 a.prompt,a.memory?'Preferências informadas: '+a.memory:'',
 'Responda ao pedido mais recente diretamente. Use as mensagens anteriores para entender referências, inclusive pedidos de continuação. Corrija erros anteriores sem repeti-los. Respeite pedidos de formato e detalhe. Pergunte se faltar um dado essencial. A CaipirIA possui ferramenta de pesquisa online, que o aplicativo aciona quando necessário. Não invente uma data de corte do modelo nem diga que o aplicativo não tem internet. Não alegue ter feito pesquisa se não recebeu resultados. Não invente fatos, fontes, pesquisas ou testes. Diga quando faltar informação atual. Mantenha as respostas apropriadas para adolescentes. Não facilite atividades perigosas, conteúdo sexual explícito, apostas, consumo de substâncias ou práticas de autolesão. Em saúde, segurança, finanças ou direito, não dê orientações de alto risco com base em trechos insuficientes; explique limites e indique fontes qualificadas.',
 'Em perguntas com várias partes, identifique cada item e responda a todos na ordem, usando títulos ou numeração. Quando pedirem cálculos, mostre fórmulas, substituições, resultados e unidades; quando pedirem demonstração, apresente uma justificativa verificável e diferencie prova de afirmação. Confira aritmética, consistência e cobertura dos itens antes de finalizar. Não omita partes para resumir, salvo pedido explícito. Use Markdown padrão para títulos, listas, tabelas e código; use LaTeX entre delimitadores de matemática. Evite perguntas finais genéricas. Se não puder demonstrar algo, declare a limitação.',
+ 'Quando o usuário solicitar um jogo ou site HTML jogável, entregue um documento HTML completo em um único bloco de código html, com CSS e JavaScript integrados, sem dependências externas quando possível. O aplicativo oferece download e prévia isolada para documentos completos.',
  'Data local do usuário: '+new Date().toLocaleDateString('pt-BR')
 ].filter(Boolean).join('\n')
 let context=[],budget=18000
