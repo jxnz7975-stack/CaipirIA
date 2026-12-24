@@ -1,9 +1,9 @@
-const CACHE='caipiria-app-v219-debug-bridge';
+const CACHE='caipiria-app-v220-debug-bridge';
 const SHELL=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(async c=>{await c.add('./index.html');await Promise.allSettled(SHELL.slice(1).map(x=>c.add(x)))}).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('caipiria-app-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
- const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||u.pathname==='/api'||u.pathname.startsWith('/api/'))return;
+ const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||['/debug-bridge','/github-agent'].includes(u.pathname)||u.pathname==='/api'||u.pathname.startsWith('/api/'))return;
  if(r.mode==='navigate'){
  // Never cache or replay confirmation URLs carrying credentials or errors.
  if(u.search||u.hash){e.respondWith(fetch(r,{cache:'no-store'}));return;}
