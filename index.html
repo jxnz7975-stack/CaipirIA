@@ -1229,10 +1229,10 @@ async function runCodeAgentV2(t){
  if(!confirm('Enviar o pedido e arquivos relevantes do projeto ao modelo OpenRouter para preparar uma proposta?'))return;
  const a=cur();draft.value='';a.draft='';a.log.push({role:'user',content:t});save();render();bottom();
  const say=msg=>{a.log.push({role:'assistant',content:msg});save();render();bottom();};
- const call=async data=>{const r=await fetch('/github-agent',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Falha no Code Agent');return j;};
+ const call=async data=>{const r=await fetch('/github-agent',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(180000)});const j=await r.json();if(!r.ok)throw Error(j.error||'Falha no Code Agent');return j;};
  try{say('Analisando o projeto para preparar uma proposta…');const result=await call({action:'plan',task:t.replace(/^\/(?:code|github)\s+/i,'')});const p=result.plan;if(!p||!Array.isArray(p.edits))throw Error('Proposta inválida');
  const preview=p.edits.map(e=>e.path+'\nANTES: '+(e.old??'(novo arquivo)')+'\nDEPOIS: '+e.new).join('\n\n');say(p.summary+'\n\n'+preview);if(!confirm('Criar pull request com as alterações exibidas?')){say('Proposta cancelada.');return;}const applied=await call({action:'apply',plan:p,signature:result.signature});say('Pull request criado: '+applied.url+' . Revise antes de mesclar.');
- }catch(e){window.caipiriaDebug?.('agent-error','github-agent');say('Code Agent: '+e.message);}
+ }catch(e){window.caipiriaDebug?.(e.name==='TimeoutError'?'agent-timeout':'agent-error','github-agent');say('Code Agent: '+(e.name==='TimeoutError'?'Tempo limite atingido. Tente um pedido menor.':e.message));}
 }
 
 function submitQuestion(){
