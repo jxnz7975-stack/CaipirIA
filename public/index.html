@@ -1225,6 +1225,8 @@ function submitQuestion(){
 if(busy){const remaining=batch19?.remaining;batch19=null;stop('Resposta interrompida.');if(remaining?.length){cur().draft=formatPending20(remaining);draft.value=cur().draft;draft.oninput();save()}return}
 let t=draft.value.trim();if(!t)return
 if(window.caipiriaPluginCommand?.(t))return;
+if(/^\/code\s+|^\/github\s+|^(?:altere|mude|modifique|corrija|atualize|melhore|adicione|crie|arrume)\b.*(?:github|repositório|caipiria|minha ia)/i.test(t)){runCodeAgentV2(t);return;}
+
 const parts=batch19?[]:batchQuestions19(t);if(parts.length){runBatch19(parts);return}
 cur().draft=t;save()
 const identity=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,]/g,'').replace(/\s+/g,' ').trim();
